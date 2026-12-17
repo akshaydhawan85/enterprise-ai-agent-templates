@@ -14,12 +14,17 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    JSON,
     String,
     Text,
     func,
 )
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+
+
+# JSONB on PostgreSQL (indexable, what production uses); plain JSON elsewhere so the tests can run on SQLite.
+JSONType = JSON().with_variant(JSONB(), "postgresql")
 
 
 class Base(DeclarativeBase):
@@ -140,7 +145,7 @@ class Contract(Base):
     file_hash: Mapped[str] = mapped_column(String(128), nullable=False)
     file_path: Mapped[str] = mapped_column(String(1024), nullable=False)
     page_count: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
-    metadata_json: Mapped[Optional[dict]] = mapped_column(JSONB, nullable=True)
+    metadata_json: Mapped[Optional[dict]] = mapped_column(JSONType, nullable=True)
 
     uploaded_by: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=False)
     uploaded_by_user: Mapped["User"] = relationship(back_populates="contracts")
@@ -176,7 +181,7 @@ class Clause(Base):
     end_offset: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     parent_clause_id: Mapped[Optional[uuid.UUID]] = mapped_column(UUID(as_uuid=True), ForeignKey("clauses.id"), nullable=True)
     confidence: Mapped[float] = mapped_column(Float, nullable=False, default=0.9)
-    metadata_json: Mapped[Optional[dict]] = mapped_column(JSONB, nullable=True)
+    metadata_json: Mapped[Optional[dict]] = mapped_column(JSONType, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     contract: Mapped["Contract"] = relationship(back_populates="clauses")
@@ -198,7 +203,7 @@ class Risk(Base):
     description: Mapped[str] = mapped_column(Text, nullable=False)
     recommendation: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     playbook_action: Mapped[Optional[PlaybookAction]] = mapped_column(SAEnum(PlaybookAction), nullable=True)
-    metadata_json: Mapped[Optional[dict]] = mapped_column(JSONB, nullable=True)
+    metadata_json: Mapped[Optional[dict]] = mapped_column(JSONType, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     contract: Mapped["Contract"] = relationship(back_populates="risks")
@@ -223,7 +228,7 @@ class Obligation(Base):
     sla_threshold: Mapped[Optional[str]] = mapped_column(String(256), nullable=True)
     sla_remedy: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     is_completed: Mapped[bool] = mapped_column(Boolean, default=False)
-    metadata_json: Mapped[Optional[dict]] = mapped_column(JSONB, nullable=True)
+    metadata_json: Mapped[Optional[dict]] = mapped_column(JSONType, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     contract: Mapped["Contract"] = relationship(back_populates="obligations")
@@ -249,7 +254,7 @@ class PlaybookRule(Base):
     fallback_language: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_by: Mapped[Optional[uuid.UUID]] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=True)
-    metadata_json: Mapped[Optional[dict]] = mapped_column(JSONB, nullable=True)
+    metadata_json: Mapped[Optional[dict]] = mapped_column(JSONType, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
@@ -264,12 +269,12 @@ class Redline(Base):
     suggested_text: Mapped[str] = mapped_column(Text, nullable=False)
     option_level: Mapped[str] = mapped_column(String(50), nullable=False, default="preferred")
     rationale: Mapped[str] = mapped_column(Text, nullable=False)
-    talking_points: Mapped[Optional[list]] = mapped_column(JSONB, nullable=True)
-    insertions: Mapped[Optional[list]] = mapped_column(JSONB, nullable=True)
-    deletions: Mapped[Optional[list]] = mapped_column(JSONB, nullable=True)
+    talking_points: Mapped[Optional[list]] = mapped_column(JSONType, nullable=True)
+    insertions: Mapped[Optional[list]] = mapped_column(JSONType, nullable=True)
+    deletions: Mapped[Optional[list]] = mapped_column(JSONType, nullable=True)
     is_accepted: Mapped[Optional[bool]] = mapped_column(Boolean, nullable=True)
     accepted_by: Mapped[Optional[uuid.UUID]] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=True)
-    metadata_json: Mapped[Optional[dict]] = mapped_column(JSONB, nullable=True)
+    metadata_json: Mapped[Optional[dict]] = mapped_column(JSONType, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     contract: Mapped["Contract"] = relationship(back_populates="redlines")
@@ -290,8 +295,8 @@ class Review(Base):
     risk_count: Mapped[int] = mapped_column(Integer, default=0)
     obligation_count: Mapped[int] = mapped_column(Integer, default=0)
     redline_count: Mapped[int] = mapped_column(Integer, default=0)
-    missing_clauses: Mapped[Optional[list]] = mapped_column(JSONB, nullable=True)
-    agent_conversation: Mapped[Optional[list]] = mapped_column(JSONB, nullable=True)
+    missing_clauses: Mapped[Optional[list]] = mapped_column(JSONType, nullable=True)
+    agent_conversation: Mapped[Optional[list]] = mapped_column(JSONType, nullable=True)
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     completed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
 
@@ -308,7 +313,7 @@ class AuditEntry(Base):
     action: Mapped[str] = mapped_column(String(128), nullable=False)
     entity_type: Mapped[str] = mapped_column(String(64), nullable=False)
     entity_id: Mapped[str] = mapped_column(String(64), nullable=False)
-    details: Mapped[Optional[dict]] = mapped_column(JSONB, nullable=True)
+    details: Mapped[Optional[dict]] = mapped_column(JSONType, nullable=True)
     previous_hash: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
     entry_hash: Mapped[str] = mapped_column(String(128), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

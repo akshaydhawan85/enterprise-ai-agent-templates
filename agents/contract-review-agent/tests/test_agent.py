@@ -265,10 +265,10 @@ async def test_detect_missing_clauses_nda(db, sample_user, sample_contract):
 @pytest.mark.asyncio
 async def test_build_review_summary():
     agent = ContractReviewAgent.__new__(ContractReviewAgent)
-    from app.models import Risk, RiskLevel
-    risk = Risk.__new__(Risk)
-    risk.risk_level = RiskLevel.CRITICAL
-    risk.description = "Test critical risk"
+    from types import SimpleNamespace
+    from app.models import RiskLevel
+    # The helper only reads these two attributes; a plain stub avoids needing a configured ORM object.
+    risk = SimpleNamespace(risk_level=RiskLevel.CRITICAL, description="Test critical risk")
     summary = agent._build_review_summary(
         clauses=[1, 2, 3],
         risks=[risk],

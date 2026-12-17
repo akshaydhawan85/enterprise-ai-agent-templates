@@ -179,14 +179,10 @@ async def test_templates_have_talking_points():
 @pytest.mark.asyncio
 async def test_build_rationale():
     generator = RedlineGenerator.__new__(RedlineGenerator)
-    from app.models import Clause, Risk, RiskLevel, ClauseCategory
-    import uuid
-    clause = Clause.__new__(Clause)
-    clause.clause_type = "limitation_of_liability"
-    risk = Risk.__new__(Risk)
-    risk.score = 0.9
-    risk.description = "Unlimited liability"
-    risk.recommendation = "Cap at 1x fees"
+    from types import SimpleNamespace
+    # The helper only reads these attributes; plain stubs avoid needing configured ORM objects.
+    clause = SimpleNamespace(clause_type="limitation_of_liability")
+    risk = SimpleNamespace(score=0.9, description="Unlimited liability", recommendation="Cap at 1x fees")
     rationale = generator._build_rationale(clause, [risk], "preferred")
     assert "preferred" in rationale
     assert "Unlimited liability" in rationale
