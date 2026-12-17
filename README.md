@@ -2,7 +2,7 @@
 
 Practical, runnable building blocks for **building AI agents and agent frameworks that are safe to use at work**: a reference architecture, small starter templates, a library of reusable agent skills, an evaluation harness that can actually fail, and 32 full-stack example agents across regulated industries.
 
-> Everything here is generic and company-neutral. Example agents use synthetic data and mocked integrations. This is educational reference code, not production software and not legal, medical, financial, tax or compliance advice. Built with AI assistance (Claude) and reviewed by the author.
+> Everything here is generic and company-neutral. Example agents use synthetic data and mocked integrations. This is educational reference code, not production software and not legal, medical, financial, tax or compliance advice.
 
 ## Why this repository exists
 
