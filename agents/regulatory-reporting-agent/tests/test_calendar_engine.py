@@ -37,7 +37,7 @@ class TestAddBusinessDays:
     def test_add_5_business_days(self, calendar_engine):
         start = date(2026, 11, 9)  # Monday
         result = calendar_engine.add_business_days(start, 5)
-        assert result == date(2026, 11, 16)  # Next Monday
+        assert result == date(2026, 11, 17)  # Next Tuesday: Wed Nov 11 is Veterans Day, a federal holiday
 
     def test_add_1_business_day(self, calendar_engine):
         friday = date(2026, 11, 6)
@@ -47,7 +47,7 @@ class TestAddBusinessDays:
     def test_count_business_days(self, calendar_engine):
         start = date(2026, 11, 9)  # Monday
         end = date(2026, 11, 13)  # Friday
-        assert calendar_engine.count_business_days(start, end) == 4
+        assert calendar_engine.count_business_days(start, end) == 3  # Veterans Day (Wed Nov 11) is excluded
 
 
 class TestDeadlines:

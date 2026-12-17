@@ -102,7 +102,7 @@ class FilingManager:
         elif new_status == "rejected":
             filing["rejected_reason"] = reason or "Unspecified rejection reason"
         elif new_status == "amended":
-            filing["amendment_number"] = filing.get("amendment_number", 0) + 1
+            # The superseded filing keeps its own number; create_amendment numbers the new one
             filing["amendment_reason"] = reason
 
         filing["status_history"] = filing.get("status_history", [])

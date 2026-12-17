@@ -200,9 +200,10 @@ class CapitalCalculator:
         Returns (ccb, countercyclical, gsib_surcharge, scb, total).
         """
         ccb = CAPITAL_CONSERVATION_BUFFER
-        countercyclical = components.countercyclical_buffer_pct / 100.0 if components.countercyclical_buffer_pct > 1 else components.countercyclical_buffer_pct
-        gsib = components.gsib_surcharge_pct / 100.0 if components.gsib_surcharge_pct > 1 else components.gsib_surcharge_pct
-        scb = components.stress_capital_buffer_pct / 100.0 if components.stress_capital_buffer_pct > 1 else components.stress_capital_buffer_pct
+        # The *_pct fields are percentages (defaults 2.5, 2.0); guessing by "> 1" read a 0.5% buffer as 50%
+        countercyclical = components.countercyclical_buffer_pct / 100.0
+        gsib = components.gsib_surcharge_pct / 100.0
+        scb = components.stress_capital_buffer_pct / 100.0
 
         # SCB replaces CCB if larger
         effective_ccb = max(ccb, scb)
