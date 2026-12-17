@@ -1,7 +1,7 @@
 """Tests for the risk scoring engine."""
 
 import pytest
-from datetime import date
+from datetime import date, datetime
 
 from models.schemas import (
     Customer,
@@ -247,11 +247,23 @@ class TestOverallScoring:
         customer = Customer(id="c-sar", full_name="Test", nationality="IR",
                           country_of_residence="KP", industry="arms_defense",
                           business_type="Shell Company")
+        # Without transaction data that category scores 0, which caps the weighted total at 85 (below the
+        # critical threshold), so a SAR recommendation needs suspicious activity as well.
+        pattern = TransactionPattern(
+            customer_id="c-sar",
+            analysis_period_start=datetime(2025, 1, 1),
+            analysis_period_end=datetime(2025, 3, 31),
+            total_transactions=40, total_volume_usd=2_500_000.0, average_transaction_usd=62_500.0,
+            max_transaction_usd=400_000.0, unique_counterparties=12, high_risk_country_transactions=25,
+            flags=[TransactionFlag.LAYERING, TransactionFlag.SMURFING],
+            velocity_anomaly_score=0.9, geographic_risk_score=0.8, counterparty_risk_score=0.7,
+        )
         result = await engine.calculate(
             customer,
             sanctions_matches=[sanctions_match],
             pep_matches=[pep_match],
             adverse_media_hits=media_hits,
+            transaction_pattern=pattern,
         )
         assert "SAR" in result.recommended_action or "ESCALATE" in result.recommended_action
 

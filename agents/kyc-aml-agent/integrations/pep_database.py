@@ -196,6 +196,13 @@ def _fuzzy_match_score(query: str, target: str) -> float:
         token_ratio = overlap / max(len(query_tokens), len(target_tokens))
         ratio = max(ratio, token_ratio * 0.95)
 
+    # Names with extra middle names or patronymics ("Viktor Bout" vs "Viktor Anatoliyevich Bout"):
+    # when every token of the shorter name appears in the longer one, treat it as a strong match.
+    if query_tokens and target_tokens:
+        shorter, longer = sorted((query_tokens, target_tokens), key=len)
+        if len(shorter) >= 2 and shorter <= longer:
+            ratio = max(ratio, 0.85)
+
     return round(ratio, 4)
 
 
