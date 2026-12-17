@@ -10,3 +10,4 @@ dist/
 .DS_Store
 .venv-test/
 .pytest_cache/
+test-logs/
