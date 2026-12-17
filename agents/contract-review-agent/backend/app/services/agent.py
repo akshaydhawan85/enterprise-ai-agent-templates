@@ -246,7 +246,12 @@ class ContractReviewAgent:
         """
         import boto3
 
-        client = boto3.client("bedrock-runtime", region_name=settings.aws_region)
+        from app.model_gateway import create_client
+
+        # Bedrock by default; set MODEL_PROVIDER=anthropic|openai to switch (see app/model_gateway.py).
+        client = create_client(
+            bedrock_factory=lambda: boto3.client("bedrock-runtime", region_name=settings.aws_region)
+        )
 
         # Build tool definitions
         tool_config = self.tool_registry.get_tool_config()

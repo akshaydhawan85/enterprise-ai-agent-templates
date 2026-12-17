@@ -41,6 +41,13 @@ services:
       KYC_AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
       KYC_AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
       KYC_BEDROCK_MODEL_ID: ${BEDROCK_MODEL_ID:-anthropic.claude-sonnet-4-20250514}
+      # Model provider: bedrock (default) | anthropic | openai  (see model_gateway.py)
+      MODEL_PROVIDER: ${MODEL_PROVIDER:-bedrock}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
     depends_on:
       postgres:
         condition: service_healthy

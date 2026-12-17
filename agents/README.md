@@ -17,7 +17,15 @@ Most agents follow the same layout, so once you read one you can navigate all of
 | `tests/` | Tests with mocked external services |
 | `Dockerfile`, `docker-compose.yml`, `.env.example` | Local run and deployment; copy `.env.example` to `.env` and add your own keys |
 
-By default the model call targets AWS Bedrock with Claude. The provider-neutral approach is shown in [`../templates/llm-adapters`](../templates/llm-adapters) if you want to adapt it.
+## Choosing the model provider
+Agents call the model in the Bedrock Converse format and default to **AWS Bedrock**. Through the [`model-gateway`](../templates/model-gateway) template an agent can also run on the **Anthropic API** or any **OpenAI-compatible** server by setting `MODEL_PROVIDER` (plus that provider's key and model variables). No agent code changes are needed after the one-time conversion.
+
+| Status | Agents |
+|---|---|
+| Converted (switch with `MODEL_PROVIDER`) | [`kyc-aml-agent`](kyc-aml-agent), [`contract-review-agent`](contract-review-agent) |
+| Bedrock only for now | the other 30; converting one is the four steps in the gateway README |
+
+Compare providers with the [evals](../evals) before relying on one: behavior differs by model.
 
 ## Design rules every agent follows
 1. A human decides anything consequential (filing, denying, paying, escalating); the agent drafts and recommends.

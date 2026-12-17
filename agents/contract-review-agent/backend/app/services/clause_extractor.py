@@ -262,7 +262,11 @@ class ClauseExtractor:
         from app.config import get_settings
         settings = get_settings()
 
-        client = boto3.client("bedrock-runtime", region_name=settings.aws_region)
+        from app.model_gateway import create_client
+
+        client = create_client(
+            bedrock_factory=lambda: boto3.client("bedrock-runtime", region_name=settings.aws_region)
+        )
 
         system_prompt = (
             "You are a legal contract analyst. Extract all clauses from the following contract. "

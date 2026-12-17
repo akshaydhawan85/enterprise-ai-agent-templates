@@ -37,7 +37,7 @@ Five principles run through every folder:
 | Path | What it contains | Read it when you want to... |
 |---|---|---|
 | [`docs/`](docs) | [`how-agents-should-be-built.md`](docs/how-agents-should-be-built.md): skills vs tools vs instructions, guardrails, governance and risk tiers, observability, evaluation, multi-agent design, and a pre-production checklist | understand the reasoning before reading code |
-| [`templates/`](templates) | Six small, dependency-free starters (below), each with tests | start a new agent, tool server, retrieval service or code assistant |
+| [`templates/`](templates) | Seven small, dependency-free starters (below), each with tests | start a new agent, tool server, retrieval service or code assistant |
 | [`skills/`](skills) | Five generic `SKILL.md` playbooks plus an orchestrator pattern with an approval gate and an adoption template | teach an agent a repeatable procedure |
 | [`evals/`](evals) | A scenario-based harness with 10 check types and 6 scenarios, including prompt injection, refund limits and PII leakage | prove your agent behaves, and catch regressions |
 | [`agents/`](agents) | 32 full-stack reference agents (backend, MCP server, React review UI, audit trail, Terraform, tests); see [`agents/README.md`](agents/README.md) for the anatomy and a table of all 32 | see how a regulated-industry agent is structured end to end |
@@ -53,6 +53,7 @@ Five principles run through every folder:
 | [`rag-service`](templates/rag-service) | Retrieval-augmented generation: chunking, pluggable embedder/store/LLM, text and image ingestion, citations, and "I don't have enough information" |
 | [`repo-assistant`](templates/repo-assistant) | Ask questions about a codebase and get `path:start-end` citations; skips secrets and vendored code |
 | [`llm-adapters`](templates/llm-adapters) | One `callable(prompt) -> str` interface for Anthropic and OpenAI-compatible providers, with retries and a call budget |
+| [`model-gateway`](templates/model-gateway) | Make tool-calling agents provider-neutral: switch between AWS Bedrock, Anthropic and OpenAI-compatible APIs with `MODEL_PROVIDER`, without rewriting the agent |
 | [`tracing`](templates/tracing) | Nested spans, JSON-lines export, OpenTelemetry-style fields and secret redaction |
 
 ### Skills (`skills/`)
@@ -103,10 +104,11 @@ curl -s localhost:8080/query  -d '{"question":"How long is the warranty?"}'
 Run an example agent: open `agents/<name>/README.md`, copy `.env.example` to `.env`, add your own keys, then `docker compose up --build`.
 
 ## Testing status
-The six templates and the eval harness are covered by 35 dependency-free unit tests run by `./run_tests.sh`. The example agents under `agents/` compile cleanly; each has its own test suite that needs that agent's Python and Node dependencies installed.
+The seven templates and the eval harness are covered by 50 dependency-free unit tests run by `./run_tests.sh`. The example agents under `agents/` compile cleanly; each has its own test suite that needs that agent's Python and Node dependencies installed.
 
 ## Roadmap
-- Streaming and tool-use support in the LLM adapters
+- Convert the remaining agents to the model gateway (two are done: kyc-aml and contract-review)
+- True token streaming through the gateway for non-Bedrock providers
 - OTLP export for the tracing template
 - More eval scenarios: tool misuse across multiple agents, data-exfiltration attempts, cost-budget drift
 - A contributing guide and issue templates
