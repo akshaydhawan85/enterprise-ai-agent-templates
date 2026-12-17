@@ -13,11 +13,11 @@ import logging
 from typing import Any, Optional
 
 import boto3
-from botocore.exceptions import ClientError
+from botocore.exceptions import BotoCoreError, ClientError
 
 from app.config import get_settings
 from app.tools.tool_registry import TOOL_DEFINITIONS, execute_tool
-from app.model_gateway import create_client
+from app.model_gateway import LLMError, create_client
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
@@ -124,7 +124,7 @@ async def run_agent(
                     "temperature": 0.3,
                 },
             )
-        except ClientError as e:
+        except (ClientError, BotoCoreError, LLMError) as e:  # Bedrock API, AWS credentials/network, other gateway providers
             logger.error("Bedrock API error: %s", e)
             return {
                 "reply": f"I encountered an error communicating with the AI service: {str(e)}",
