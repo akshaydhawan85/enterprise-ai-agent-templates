@@ -1,0 +1,23 @@
+{
+  "name": "credit-underwriting-mcp-server",
+  "version": "1.0.0",
+  "description": "MCP server for Credit Underwriting Agent — proxies credit analysis, scoring, stress test, and covenant tools to the Python backend",
+  "type": "module",
+  "main": "dist/server.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "dev": "tsx watch src/server.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "express": "^5.1.0",
+    "zod": "^3.24.4"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.2",
+    "@types/node": "^22.15.17",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3"
+  }
+}

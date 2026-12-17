@@ -1,0 +1,26 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = [
+    "--strict-markers",
+    "--tb=short",
+    "-v",
+    "--cov=agent",
+    "--cov=auth",
+    "--cov=integrations",
+    "--cov=models",
+    "--cov=main",
+    "--cov-report=term-missing",
+]
+markers = [
+    "integration: end-to-end integration tests (may be slower)",
+    "slow: tests that take > 5 seconds",
+]
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    "ignore::sqlalchemy.exc.SAWarning",
+]
+timeout = 30

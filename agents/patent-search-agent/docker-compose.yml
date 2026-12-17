@@ -1,0 +1,57 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: patent
+      POSTGRES_PASSWORD: patent
+      POSTGRES_DB: patent_search
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U patent"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+asyncpg://patent:patent@db:5432/patent_search
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      BEDROCK_MODEL_ID: ${BEDROCK_MODEL_ID:-anthropic.claude-sonnet-4-20250514}
+      USPTO_API_KEY: ${USPTO_API_KEY:-}
+      EPO_CONSUMER_KEY: ${EPO_CONSUMER_KEY:-}
+      EPO_CONSUMER_SECRET: ${EPO_CONSUMER_SECRET:-}
+      GOOGLE_PATENTS_API_KEY: ${GOOGLE_PATENTS_API_KEY:-}
+      CORS_ORIGINS: '["http://localhost:5173","http://localhost:3000"]'
+    depends_on:
+      db:
+        condition: service_healthy
+
+  mcp_server:
+    build: ./mcp_server
+    environment:
+      DATABASE_URL: postgresql+asyncpg://patent:patent@db:5432/patent_search
+    depends_on:
+      db:
+        condition: service_healthy
+
+  ui:
+    build:
+      context: ./ui
+      dockerfile: ../backend/Dockerfile
+    command: ["npx", "serve", "-s", "dist", "-l", "3000"]
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:

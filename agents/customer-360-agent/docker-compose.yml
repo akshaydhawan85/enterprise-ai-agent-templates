@@ -1,0 +1,66 @@
+version: "3.9"
+
+services:
+  # ---------- PostgreSQL ----------
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: customer360
+      POSTGRES_PASSWORD: customer360pass
+      POSTGRES_DB: customer360db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U customer360"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # ---------- Backend API ----------
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_USER: customer360
+      DB_PASSWORD: customer360pass
+      DB_NAME: customer360db
+      JWT_SECRET_KEY: "${JWT_SECRET_KEY:-super-secret-change-me}"
+      AWS_REGION: "${AWS_REGION:-us-east-1}"
+      AWS_ACCESS_KEY_ID: "${AWS_ACCESS_KEY_ID:-}"
+      AWS_SECRET_ACCESS_KEY: "${AWS_SECRET_ACCESS_KEY:-}"
+      BEDROCK_MODEL_ID: "${BEDROCK_MODEL_ID:-anthropic.claude-3-sonnet-20240229-v1:0}"
+      CORS_ORIGINS: "http://localhost:5173,http://localhost:3000"
+      DEBUG: "false"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ---------- MCP Server ----------
+  mcp-server:
+    build: ./mcp_server
+    environment:
+      BACKEND_URL: http://backend:8000
+      API_TOKEN: "${MCP_API_TOKEN:-}"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  # ---------- Frontend ----------
+  ui:
+    build:
+      context: ./ui
+      dockerfile: Dockerfile
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  pgdata:

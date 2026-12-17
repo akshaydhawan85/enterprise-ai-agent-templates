@@ -1,0 +1,73 @@
+version: "3.9"
+
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      EDISCOVERY_DATABASE_URL: postgresql+asyncpg://ediscovery:ediscovery@postgres:5432/ediscovery
+      EDISCOVERY_REDIS_URL: redis://redis:6379/0
+      EDISCOVERY_AWS_REGION: ${AWS_REGION:-us-east-1}
+      EDISCOVERY_AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      EDISCOVERY_AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      EDISCOVERY_JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
+      EDISCOVERY_ENVIRONMENT: development
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./backend:/app
+    restart: unless-stopped
+
+  mcp-server:
+    build: ./mcp_server
+    ports:
+      - "8001:8001"
+    environment:
+      BACKEND_URL: http://backend:8000
+      EDISCOVERY_AWS_REGION: ${AWS_REGION:-us-east-1}
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  ui:
+    build:
+      context: ./ui
+      dockerfile: Dockerfile
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ediscovery
+      POSTGRES_PASSWORD: ediscovery
+      POSTGRES_DB: ediscovery
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ediscovery"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  pgdata:

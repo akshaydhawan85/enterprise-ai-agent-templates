@@ -1,0 +1,3 @@
+boto3==1.35.81
+botocore==1.35.81
+sqlalchemy==2.0.36

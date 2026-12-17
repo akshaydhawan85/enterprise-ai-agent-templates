@@ -1,0 +1,123 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: pv-postgres
+    environment:
+      POSTGRES_DB: pharmacovigilance
+      POSTGRES_USER: pv_user
+      POSTGRES_PASSWORD: pv_secure_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pv_user -d pharmacovigilance"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - pv-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: pv-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - pv-network
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: pv-api
+    environment:
+      DATABASE_URL: postgresql+asyncpg://pv_user:pv_secure_password@postgres:5432/pharmacovigilance
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: change-this-in-production-use-a-strong-secret
+      CORS_ORIGINS: '["http://localhost:5173","http://localhost:3000"]'
+      AWS_DEFAULT_REGION: us-east-1
+      BEDROCK_MODEL_ID: us.anthropic.claude-sonnet-4-20250514
+      LOG_LEVEL: INFO
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    networks:
+      - pv-network
+    restart: unless-stopped
+
+  mcp:
+    build:
+      context: ./mcp_server
+      dockerfile: Dockerfile
+    container_name: pv-mcp
+    environment:
+      MCP_PORT: 8001
+      API_BASE_URL: http://api:8000
+      LOG_LEVEL: INFO
+    ports:
+      - "8001:8001"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+    networks:
+      - pv-network
+    restart: unless-stopped
+
+  ui:
+    build:
+      context: ./ui
+      dockerfile: Dockerfile
+    container_name: pv-ui
+    environment:
+      VITE_API_URL: http://localhost:8000
+    ports:
+      - "5173:5173"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5173"]
+      interval: 15s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    networks:
+      - pv-network
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+    driver: local
+  redisdata:
+    driver: local
+
+networks:
+  pv-network:
+    driver: bridge

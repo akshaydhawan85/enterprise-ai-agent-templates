@@ -1,0 +1,62 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: esg
+      POSTGRES_PASSWORD: esg
+      POSTGRES_DB: esg_reporting
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U esg"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "8000:8000"
+    environment:
+      ESG_DATABASE_URL: postgresql+asyncpg://esg:esg@postgres:5432/esg_reporting
+      ESG_JWT_SECRET: ${ESG_JWT_SECRET:-change-me-in-production}
+      ESG_AWS_REGION: ${AWS_REGION:-us-east-1}
+      ESG_AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      ESG_AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      ESG_BEDROCK_MODEL_ID: ${ESG_BEDROCK_MODEL_ID:-anthropic.claude-3-sonnet-20240229-v1:0}
+      ESG_CORS_ORIGINS: http://localhost:5173,http://localhost:3000
+      ESG_LOG_LEVEL: INFO
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  mcp-server:
+    build:
+      context: .
+      dockerfile: mcp_server/Dockerfile
+    environment:
+      ESG_AWS_REGION: ${AWS_REGION:-us-east-1}
+      ESG_AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      ESG_AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  ui:
+    build:
+      context: ./ui
+      dockerfile: Dockerfile
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:

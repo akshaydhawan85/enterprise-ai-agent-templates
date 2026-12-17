@@ -1,0 +1,19 @@
+[project]
+name = "credit-underwriting-agent"
+version = "1.0.0"
+description = "Enterprise Credit Underwriting Agent — AI-powered financial analysis, 5C's scoring, stress testing, covenant generation, and credit decisioning for commercial lending"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_functions = ["test_*"]
+addopts = "-v --tb=short --strict-markers"
+markers = [
+    "integration: marks integration tests that run the full pipeline",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100

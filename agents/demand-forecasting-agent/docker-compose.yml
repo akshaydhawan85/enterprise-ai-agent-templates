@@ -1,0 +1,44 @@
+version: "3.9"
+
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      - DF_DATABASE_URL=sqlite+aiosqlite:///./demand_forecast.db
+      - DF_JWT_SECRET=dev-secret-change-in-prod
+      - DF_AWS_REGION=us-east-1
+      - DF_BEDROCK_MODEL_ID=anthropic.claude-sonnet-4-20250514
+      - DF_LOG_LEVEL=INFO
+      - DF_CORS_ORIGINS=["http://localhost:5173","http://localhost:3000"]
+    volumes:
+      - backend-data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  mcp-server:
+    build:
+      context: .
+      dockerfile: mcp_server/Dockerfile
+    ports:
+      - "8001:8001"
+    environment:
+      - DF_AWS_REGION=us-east-1
+    depends_on:
+      - backend
+
+  ui:
+    build:
+      context: ./ui
+      dockerfile: Dockerfile
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+volumes:
+  backend-data:

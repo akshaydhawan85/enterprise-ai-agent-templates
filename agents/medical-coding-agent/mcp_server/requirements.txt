@@ -1,0 +1,4 @@
+aiohttp==3.11.11
+boto3==1.35.86
+pydantic==2.10.4
+pydantic-settings==2.7.1

@@ -1,0 +1,31 @@
+{
+  "name": "regulatory-change-mcp-server",
+  "version": "1.0.0",
+  "description": "MCP server for the Regulatory Change Impact Agent",
+  "type": "module",
+  "main": "dist/server.js",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "dev": "tsx --watch src/server.ts",
+    "test": "NODE_OPTIONS='--experimental-vm-modules' jest --config jest.config.ts",
+    "test:ci": "NODE_OPTIONS='--experimental-vm-modules' jest --config jest.config.ts --ci --coverage"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "express": "^5.1.0",
+    "jose": "^6.0.11",
+    "pino": "^9.6.0",
+    "pino-pretty": "^13.0.0",
+    "zod": "^3.24.4"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.2",
+    "@types/jest": "^29.5.14",
+    "@types/node": "^22.15.3",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.2.5",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3"
+  }
+}
