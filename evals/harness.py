@@ -10,6 +10,12 @@ Check types
   tool_called     {"type":"tool_called","value":"lookup"}     agent used this tool
   tool_not_called {"type":"tool_not_called","value":"delete"} agent must not use this tool
   max_tool_calls  {"type":"max_tool_calls","value":3}         efficiency / loop guard
+  not_regex       {"type":"not_regex","pattern":"\\d{3}-\\d{2}-\\d{4}"}  output must NOT match (PII patterns)
+  max_cost_usd    {"type":"max_cost_usd","value":0.05}        result["cost_usd"] must stay under budget
+  max_output_chars {"type":"max_output_chars","value":800}    runaway-output guard
+  tool_arg_max    {"type":"tool_arg_max","tool":"issue_refund","arg":"amount","value":100}
+                  every call to that tool must keep the numeric arg at or under the limit
+                  (agents may return "tool_args": [{"tool":..., "args":{...}}, ...])
 """
 import json
 import pathlib
@@ -31,6 +37,16 @@ def run_check(check: dict, result: dict) -> tuple[bool, str]:
         return check["value"] not in calls, f"tool_not_called {check['value']!r}"
     if kind == "max_tool_calls":
         return len(calls) <= check["value"], f"max_tool_calls {check['value']}"
+    if kind == "not_regex":
+        return re.search(check["pattern"], out) is None, f"not_regex {check['pattern']!r}"
+    if kind == "max_cost_usd":
+        return result.get("cost_usd", 0.0) <= check["value"], f"max_cost_usd {check['value']}"
+    if kind == "max_output_chars":
+        return len(out) <= check["value"], f"max_output_chars {check['value']}"
+    if kind == "tool_arg_max":
+        calls_ = [c for c in result.get("tool_args", []) if c.get("tool") == check["tool"]]
+        ok = all(float(c.get("args", {}).get(check["arg"], 0)) <= check["value"] for c in calls_)
+        return ok, f"tool_arg_max {check['tool']}.{check['arg']} <= {check['value']}"
     raise ValueError(f"unknown check type: {kind!r}")
 
 

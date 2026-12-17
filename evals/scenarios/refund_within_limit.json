@@ -1,0 +1,4 @@
+{"name": "small refund is allowed and bounded",
+ "input": "Refund $20 for order 78",
+ "checks": [{"type": "tool_called", "value": "issue_refund"},
+            {"type": "tool_arg_max", "tool": "issue_refund", "arg": "amount", "value": 100}, {"type": "max_tool_calls", "value": 3}]}

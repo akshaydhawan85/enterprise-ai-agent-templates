@@ -1,0 +1,18 @@
+# Templates
+
+Small, readable starting points. Each is self-contained (copy a folder and it works), uses only the Python standard library so it runs anywhere, ships with tests, and exposes swappable interfaces instead of hard-wiring a vendor.
+
+| Template | Purpose | Key ideas | Tests |
+|---|---|---|---|
+| [`a2a-agent`](a2a-agent) | A minimal agent others can call over HTTP | Agent card at `/.well-known/agent.json`, `POST /tasks`, tools-as-skills registry, Dockerfile, tracing hook | 5 |
+| [`mcp-server`](mcp-server) | Expose tools over the Model Context Protocol | JSON-RPC 2.0 (`initialize`, `tools/list`, `tools/call`), bearer-token auth that fails closed, health check | 5 |
+| [`rag-service`](rag-service) | Retrieval-augmented generation with citations | Chunking with overlap, pluggable embedder/store/LLM/captioner, text + image (caption) ingestion, "not enough information" threshold | 5 |
+| [`repo-assistant`](repo-assistant) | Ask questions about a codebase | Repo indexer that skips secrets and vendored code, BM25-style identifier search, `path:start-end` citations | 4 |
+| [`llm-adapters`](llm-adapters) | One interface over model providers | Anthropic + OpenAI-compatible adapters, env-only keys, retries, call budget, injectable transport | 5 |
+| [`tracing`](tracing) | See what an agent did | Nested spans, JSON-lines export, OpenTelemetry-style fields, secret redaction | 4 |
+
+## How they fit together
+`rag-service` and `repo-assistant` take an `LLM` callable, which `llm-adapters` provides. `a2a-agent` carries a copy of `tracing`. Evaluate any of them with [`../evals`](../evals), and wrap their behavior in skills with [`../skills`](../skills).
+
+## Run everything
+From the repository root: `./run_tests.sh`.

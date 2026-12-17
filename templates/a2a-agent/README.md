@@ -11,3 +11,4 @@ docker build -t example-agent . && docker run -p 8080:8080 example-agent
 ```
 
 Add your tools in `tools.py`. Before production add authentication, request limits, structured logging and an audit trail.
+- Tracing: copy of ../tracing/tracing.py; set TRACE=stdout or TRACE_FILE=traces.jsonl to emit one span per task (secrets redacted).

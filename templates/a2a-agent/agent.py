@@ -12,6 +12,9 @@ import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from tools import TOOLS
+import tracing
+
+tracing.configure_from_env()  # TRACE=stdout or TRACE_FILE=traces.jsonl; off by default
 
 AGENT_CARD = {
     "name": "example-agent",
@@ -27,7 +30,8 @@ def run_task(payload: dict) -> tuple[int, dict]:
         return 400, {"error": f"unknown skill: {skill!r}", "available": sorted(TOOLS)}
     task_id = str(uuid.uuid4())
     try:
-        result = TOOLS[skill](**(payload.get("input") or {}))
+        with tracing.span("a2a.task", skill=skill, task_id=task_id):
+            result = TOOLS[skill](**(payload.get("input") or {}))
     except TypeError as exc:
         return 400, {"task_id": task_id, "status": "failed", "error": str(exc)}
     except Exception as exc:  # keep the agent alive; report the failure

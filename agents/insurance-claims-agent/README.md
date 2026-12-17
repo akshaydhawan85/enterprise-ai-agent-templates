@@ -2,7 +2,7 @@
 
 Enterprise AI agent for insurance claims processing. Reads claim documents (accident reports, medical records, police reports, photos), detects fraud patterns, estimates reserves, and routes claims through adjudication workflows.
 
-Built for property & casualty carriers including Allstate, AIG, Zurich, and similar enterprise insurers.
+Built for property & casualty carriers and similar enterprise insurers.
 
 ---
 

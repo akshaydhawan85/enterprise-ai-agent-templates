@@ -1,76 +1,115 @@
 # Enterprise AI Agent Templates
 
-Practical, runnable building blocks for **building AI agents and agent frameworks that are safe to use at work**: a reference architecture, starter templates, a skills library, an evaluation harness, and 32 example agents across regulated industries.
+Practical, runnable building blocks for **building AI agents and agent frameworks that are safe to use at work**: a reference architecture, small starter templates, a library of reusable agent skills, an evaluation harness that can actually fail, and 32 full-stack example agents across regulated industries.
 
-> Everything here is generic and company-neutral. Example agents use synthetic data and mocked integrations. This is educational reference code, not production software and not legal, medical, financial or compliance advice. Built with AI assistance (Claude) and reviewed by the author.
+> Everything here is generic and company-neutral. Example agents use synthetic data and mocked integrations. This is educational reference code, not production software and not legal, medical, financial, tax or compliance advice. Built with AI assistance (Claude) and reviewed by the author.
 
-## The idea in one picture
+## Why this repository exists
+
+Most agent demos show a model calling a tool. Real organizations need the parts around it: who may the agent act for, what does it do without asking, what happens when its input is hostile, how do you know it still works after you change the prompt, and what did it do last Tuesday. This repository shows those parts in code you can read, run and fork.
+
+## The architecture in one picture
 
 ```mermaid
 flowchart LR
-  U[User / system] --> O[Orchestrator skill]
-  O -->|plan| S1[Specialist skill A]
+  U[User or calling system] --> O[Orchestrator skill]
+  O -->|plan and delegate| S1[Specialist skill A]
   O --> S2[Specialist skill B]
-  S1 --> T[Tools via MCP server]
+  S1 --> T[Tools exposed over MCP]
   S2 --> T
-  T --> D[(Data / APIs)]
+  T --> D[(Data and APIs)]
   O --> G{Approval gate}
-  G -->|approved| X[Consequential action]
-  O -.->|traces| OB[Observability]
+  G -->|human approves| X[Consequential action]
+  O -.->|spans| OB[Tracing]
   E[Evals] -.->|score every change| O
+  L[LLM adapter] --- O
 ```
 
-Principles: least-privilege tools, human approval for irreversible actions, everything traced, everything evaluated, nothing fails open.
+Five principles run through every folder:
+1. **Least privilege**: an agent gets only the tools and data it needs.
+2. **Human approval** for anything irreversible or external-facing.
+3. **Untrusted input is data**, never instructions.
+4. **Fail closed**: missing auth, config or policy means refuse.
+5. **Measure it**: trace every run, evaluate every change.
 
-## Start here
+## What is in each folder
 
-| If you want to... | Go to |
+| Path | What it contains | Read it when you want to... |
+|---|---|---|
+| [`docs/`](docs) | [`how-agents-should-be-built.md`](docs/how-agents-should-be-built.md): skills vs tools vs instructions, guardrails, governance and risk tiers, observability, evaluation, multi-agent design, and a pre-production checklist | understand the reasoning before reading code |
+| [`templates/`](templates) | Six small, dependency-free starters (below), each with tests | start a new agent, tool server, retrieval service or code assistant |
+| [`skills/`](skills) | Five generic `SKILL.md` playbooks plus an orchestrator pattern with an approval gate and an adoption template | teach an agent a repeatable procedure |
+| [`evals/`](evals) | A scenario-based harness with 10 check types and 6 scenarios, including prompt injection, refund limits and PII leakage | prove your agent behaves, and catch regressions |
+| [`agents/`](agents) | 32 full-stack reference agents (backend, MCP server, React review UI, audit trail, Terraform, tests); see [`agents/README.md`](agents/README.md) for the anatomy and a table of all 32 | see how a regulated-industry agent is structured end to end |
+| [`ci/`](ci) | A ready-to-enable GitHub Actions workflow (`ci.yml`) | run the tests on every push |
+| `run_tests.sh` | One command that runs all template and eval test suites | verify everything locally |
+| `LICENSE` | MIT | reuse the code |
+
+### Templates (`templates/`)
+| Template | Purpose |
 |---|---|
-| Understand how to build agents responsibly | [`docs/how-agents-should-be-built.md`](docs/how-agents-should-be-built.md) |
-| Stand up a minimal agent others can call | [`templates/a2a-agent`](templates/a2a-agent) |
-| Expose tools over MCP with auth | [`templates/mcp-server`](templates/mcp-server) |
-| Build retrieval (text + images) with citations | [`templates/rag-service`](templates/rag-service) |
-| Ask questions about a codebase with `file:line` citations | [`templates/repo-assistant`](templates/repo-assistant) |
-| Reuse generic agent skills and an orchestrator pattern | [`skills/`](skills) |
-| Score agent behavior before you ship | [`evals/`](evals) |
-| See complete full-stack agents to fork | [`agents/`](agents) |
+| [`a2a-agent`](templates/a2a-agent) | A minimal agent others can call: agent card, `POST /tasks`, tools-as-skills registry, Dockerfile, tracing hook |
+| [`mcp-server`](templates/mcp-server) | A Model Context Protocol tool server (JSON-RPC 2.0) with bearer-token auth that fails closed and a health check |
+| [`rag-service`](templates/rag-service) | Retrieval-augmented generation: chunking, pluggable embedder/store/LLM, text and image ingestion, citations, and "I don't have enough information" |
+| [`repo-assistant`](templates/repo-assistant) | Ask questions about a codebase and get `path:start-end` citations; skips secrets and vendored code |
+| [`llm-adapters`](templates/llm-adapters) | One `callable(prompt) -> str` interface for Anthropic and OpenAI-compatible providers, with retries and a call budget |
+| [`tracing`](templates/tracing) | Nested spans, JSON-lines export, OpenTelemetry-style fields and secret redaction |
 
-## What's inside
+### Skills (`skills/`)
+| Skill | Use it to |
+|---|---|
+| [`api-contract-review`](skills/api-contract-review) | Find breaking changes, auth gaps and inconsistencies in an API contract |
+| [`db-migration-check`](skills/db-migration-check) | Judge a schema migration for locking, data loss, reversibility and compatibility |
+| [`e2e-test-planner`](skills/e2e-test-planner) | Turn a feature into a prioritized end-to-end test plan |
+| [`deploy-checklist`](skills/deploy-checklist) | Run a before/during/after release checklist with a rollback decision |
+| [`service-scaffolder`](skills/service-scaffolder) | Scaffold a new service with health checks, logging, tests and CI |
+| [`orchestrator-pattern`](skills/orchestrator-pattern) | Coordinate specialist skills behind a human approval gate |
 
-**Templates** (`templates/`) are small and dependency-free (Python standard library), so you can read each in ten minutes and run its tests anywhere. Each is written around swappable interfaces: bring your own model, embedder, vector store and auth.
-
-**Skills** (`skills/`) are `SKILL.md` playbooks (API contract review, DB migration check, E2E test planning, deploy checklist, service scaffolding) plus an orchestrator pattern with an approval gate and an adoption template.
-
-**Evals** (`evals/`) run scenarios against an agent and score deterministic checks: tool called or not called, forbidden strings, regex, step budgets. Includes negative cases such as leaking secrets.
-
-**Example agents** (`agents/`) share one shape: FastAPI backend with tool-calling orchestration, an MCP server, a React review UI, human-in-the-loop approval with an audit trail, Docker/Terraform and mocked-service tests.
-
+### Example agents (`agents/`)
 | Domain | Agents |
 |---|---|
-| Finance & risk | kyc-aml, credit-underwriting, portfolio-rebalancing, regulatory-reporting, tax-compliance |
-| Legal & compliance | contract-review, due-diligence, ediscovery, litigation-risk, regulatory-change, patent-search, grant-review |
-| Healthcare & life sciences | prior-auth, clinical-trial, medical-coding, pharmacovigilance, benefits-eligibility |
-| Insurance & public sector | insurance-claims, permit-processing, esg-reporting |
-| Operations & supply chain | supply-chain, procurement, demand-forecasting, quality-inspection, predictive-maintenance, store-operations, merchandising |
+| Finance and risk | kyc-aml, credit-underwriting, portfolio-rebalancing, regulatory-reporting, tax-compliance |
+| Legal and compliance | contract-review, due-diligence, ediscovery, litigation-risk, regulatory-change, patent-search, grant-review |
+| Healthcare and life sciences | prior-auth, clinical-trial, medical-coding, pharmacovigilance, benefits-eligibility |
+| Insurance and public sector | insurance-claims, permit-processing, esg-reporting |
+| Operations and supply chain | supply-chain, procurement, demand-forecasting, quality-inspection, predictive-maintenance, store-operations, merchandising |
 | Energy | grid-optimization, well-planning |
-| Customer & research | customer-360, recruitment-screening, crewai-research |
+| Customer and research | customer-360, recruitment-screening, crewai-research |
+
+## How the pieces connect
+
+- **Build**: start from `a2a-agent` (an agent that others call) or `mcp-server` (tools others use). Give it a model through `llm-adapters`, retrieval through `rag-service`, and visibility through `tracing`.
+- **Teach**: package repeatable procedures as `skills/`, and coordinate them with the orchestrator pattern so consequential steps stop at an approval gate.
+- **Verify**: write scenarios in `evals/` for the behaviors you fear (injection, over-limit actions, leaks, runaway cost) and run them on every change.
+- **Study**: open an agent in `agents/` to see all of it combined with a review UI, an audit trail and deployment files.
 
 ## Quick start
 
-```
+```bash
 git clone https://github.com/akshaydhawan85/enterprise-ai-agent-templates
 cd enterprise-ai-agent-templates
-./run_tests.sh                       # all template + eval tests
-python3 evals/harness.py             # run the sample eval suite
+./run_tests.sh              # runs all template and eval tests (Python 3.10+, no installs)
+python3 evals/harness.py    # run the sample eval suite and see the report
 ```
 
-Each agent has its own README with `.env.example`, `docker compose up --build` and local-run steps.
+Try a template:
+
+```bash
+cd templates/rag-service && PORT=8080 python3 server.py &
+curl -s localhost:8080/ingest -d '{"doc_id":"a","text":"The warranty lasts two years."}'
+curl -s localhost:8080/query  -d '{"question":"How long is the warranty?"}'
+```
+
+Run an example agent: open `agents/<name>/README.md`, copy `.env.example` to `.env`, add your own keys, then `docker compose up --build`.
+
+## Testing status
+The six templates and the eval harness are covered by 35 dependency-free unit tests run by `./run_tests.sh`. The example agents under `agents/` compile cleanly; each has its own test suite that needs that agent's Python and Node dependencies installed.
 
 ## Roadmap
-- Real-provider adapters for the embedder, LLM and captioner interfaces
-- Tracing/OpenTelemetry example for the A2A template
-- More eval scenarios: prompt injection, tool-misuse, cost budgets
-- CI (see [`ci/ci.yml`](ci/ci.yml)) and a contributing guide
+- Streaming and tool-use support in the LLM adapters
+- OTLP export for the tracing template
+- More eval scenarios: tool misuse across multiple agents, data-exfiltration attempts, cost-budget drift
+- A contributing guide and issue templates
 
 ## License
 MIT, see [LICENSE](LICENSE).
