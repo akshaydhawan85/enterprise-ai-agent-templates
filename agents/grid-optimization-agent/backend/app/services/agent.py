@@ -18,6 +18,7 @@ import boto3
 from botocore.config import Config as BotoConfig
 
 from ..config import get_settings
+from ..model_gateway import create_client
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
@@ -82,14 +83,14 @@ class GridOptimizationAgent:
     def client(self):
         """Lazy-initialize Bedrock client."""
         if self._client is None:
-            self._client = boto3.client(
+            self._client = create_client(bedrock_factory=lambda: boto3.client(
                 "bedrock-runtime",
                 region_name=self.region,
                 config=BotoConfig(
                     retries={"max_attempts": 3, "mode": "adaptive"},
                     read_timeout=120,
                 ),
-            )
+            ))
         return self._client
 
     def register_tool(self, tool: ToolDefinition) -> None:

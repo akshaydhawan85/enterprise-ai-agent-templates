@@ -14,6 +14,7 @@ import boto3
 from botocore.config import Config as BotoConfig
 
 from ..config import settings
+from ..model_gateway import create_client
 
 logger = logging.getLogger(__name__)
 
@@ -146,7 +147,7 @@ class NarrativeGenerator:
                     region_name=settings.aws_region,
                     retries={"max_attempts": 3, "mode": "adaptive"},
                 )
-                self.client = boto3.client("bedrock-runtime", config=boto_config)
+                self.client = create_client(bedrock_factory=lambda: boto3.client("bedrock-runtime", config=boto_config))
             except Exception:
                 self.client = None
 

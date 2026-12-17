@@ -11,6 +11,13 @@ services:
       - DATABASE_URL=sqlite+aiosqlite:///./predictive_maintenance.db
       - JWT_SECRET=${JWT_SECRET:-change-me-in-production-predictive-maintenance-secret-key}
       - AWS_REGION=${AWS_REGION:-us-east-1}
+      # Model provider: bedrock (default) | anthropic | openai  (see model_gateway.py)
+      - MODEL_PROVIDER=${MODEL_PROVIDER:-bedrock}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - ANTHROPIC_MODEL=${ANTHROPIC_MODEL:-}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - OPENAI_MODEL=${OPENAI_MODEL:-}
+      - OPENAI_BASE_URL=${OPENAI_BASE_URL:-}
       - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID:-}
       - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY:-}
       - BEDROCK_MODEL_ID=${BEDROCK_MODEL_ID:-anthropic.claude-sonnet-4-20250514}

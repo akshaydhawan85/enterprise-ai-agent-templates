@@ -19,6 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import get_config
 from app.tools.tool_registry import TOOL_DEFINITIONS, get_tool_handler
+from app.model_gateway import create_client
 
 logger = logging.getLogger(__name__)
 _cfg = get_config()
@@ -62,7 +63,7 @@ def _get_bedrock_client():
         retries={"max_attempts": 3, "mode": "adaptive"},
         read_timeout=120,
     )
-    return boto3.client("bedrock-runtime", config=config, **kwargs)
+    return create_client(bedrock_factory=lambda: boto3.client("bedrock-runtime", config=config, **kwargs))
 
 
 def _build_tool_config() -> dict:

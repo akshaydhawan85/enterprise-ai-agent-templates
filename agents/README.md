@@ -22,8 +22,11 @@ Agents call the model in the Bedrock Converse format and default to **AWS Bedroc
 
 | Status | Agents |
 |---|---|
-| Converted (switch with `MODEL_PROVIDER`) | [`kyc-aml-agent`](kyc-aml-agent), [`contract-review-agent`](contract-review-agent) |
-| Bedrock only for now | the other 30; converting one is the four steps in the gateway README |
+| Switch with `MODEL_PROVIDER` | 30 agents: every agent that creates its own Bedrock client. Each carries a copy of [`model_gateway.py`](../templates/model-gateway/model_gateway.py), passes the provider variables through Docker Compose or `.env.example`, and has a "Model provider" section in its README. |
+| Already provider-neutral | [`crewai-research-agent`](crewai-research-agent): CrewAI picks the provider from its own `LLM_PROVIDER` setting (Anthropic, OpenAI or Bedrock). |
+| Client supplied by the caller | [`patent-search-agent`](patent-search-agent) never builds a client; pass it `create_client(...)` from the gateway. |
+
+Known limits on non-Bedrock providers: Titan embeddings stay Bedrock-only (due-diligence document search, patent-search similarity), an agent that uses separate "fast" and "main" Bedrock models gets one model, Bedrock guardrails are refused, and streaming is replayed after the full reply. `scripts/check_agents_use_gateway.py` fails the build if a new raw Bedrock client sneaks in.
 
 Compare providers with the [evals](../evals) before relying on one: behavior differs by model.
 
@@ -103,4 +106,4 @@ Compare providers with the [evals](../evals) before relying on one: behavior dif
 4. Replace the mocked `integrations/` with real systems, and keep the approval gates.
 
 ## Important
-These are not production systems and not professional (legal, medical, financial, tax or compliance) advice. Some agents' own test suites need their Python and Node dependencies installed; the dependency-free template suites are run with `../run_tests.sh`.
+These are not production systems and not professional (legal, medical, financial, tax or compliance) advice. Each agent's own test suite needs its Python dependencies (Python 3.12 or 3.13): run `scripts/run_agent_tests.sh <agent-folder>` from the repository root. The dependency-free template suites run with `./run_tests.sh`.

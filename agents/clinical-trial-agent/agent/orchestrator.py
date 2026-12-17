@@ -32,6 +32,7 @@ from models.schemas import (
 from phi.anonymizer import PHIAnonymizer
 from phi.audit import AuditLogger
 from phi.consent import ConsentManager, ConsentPurpose
+from model_gateway import create_client
 
 logger = logging.getLogger(__name__)
 
@@ -76,7 +77,7 @@ class AgentOrchestrator:
             aws_access_key_id=self._settings.AWS_ACCESS_KEY_ID or None,
             aws_secret_access_key=self._settings.AWS_SECRET_ACCESS_KEY or None,
         )
-        self._bedrock = session.client("bedrock-runtime")
+        self._bedrock = create_client(bedrock_factory=lambda: session.client("bedrock-runtime"))
         self._model_id = self._settings.BEDROCK_MODEL_ID
         self._max_tokens = self._settings.BEDROCK_MAX_TOKENS
         self._max_rounds = self._settings.MAX_AGENT_ROUNDS

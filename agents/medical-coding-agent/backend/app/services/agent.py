@@ -12,6 +12,7 @@ import boto3
 
 from app.config import get_settings
 from app.tools.tool_registry import get_tool_definitions, dispatch_tool
+from app.model_gateway import create_client
 
 logger = logging.getLogger(__name__)
 
@@ -87,7 +88,7 @@ def _get_bedrock_client():
     if settings.aws_access_key_id:
         kwargs["aws_access_key_id"] = settings.aws_access_key_id
         kwargs["aws_secret_access_key"] = settings.aws_secret_access_key
-    return boto3.client("bedrock-runtime", **kwargs)
+    return create_client(bedrock_factory=lambda: boto3.client("bedrock-runtime", **kwargs))
 
 
 def parse_final_response(response: dict) -> CodingResult:

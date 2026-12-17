@@ -9,6 +9,7 @@ from typing import Any
 
 from app.config import get_settings
 from app.tools.tool_registry import ToolRegistry
+from app.model_gateway import create_client
 
 settings = get_settings()
 logger = logging.getLogger(__name__)
@@ -172,9 +173,9 @@ Maintain defensibility by documenting your methodology."""
             import boto3
 
             if not self._client:
-                self._client = boto3.client(
+                self._client = create_client(bedrock_factory=lambda: boto3.client(
                     "bedrock-runtime", region_name=settings.aws_region
-                )
+                ))
 
             tool_config = {"tools": self.registry.get_bedrock_tool_specs()}
 

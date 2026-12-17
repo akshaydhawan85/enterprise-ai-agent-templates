@@ -19,6 +19,7 @@ from config import settings
 from agent.specialists.risk_analyst import RiskAnalyst
 from agent.specialists.inventory_planner import InventoryPlanner
 from agent.specialists.logistics_coordinator import LogisticsCoordinator
+from model_gateway import create_client
 
 logger = logging.getLogger(__name__)
 
@@ -59,12 +60,12 @@ class SupervisorAgent:
     )
 
     def __init__(self) -> None:
-        self.bedrock = boto3.client(
+        self.bedrock = create_client(bedrock_factory=lambda: boto3.client(
             "bedrock-runtime",
             region_name=settings.aws_region,
             aws_access_key_id=settings.aws_access_key_id,
             aws_secret_access_key=settings.aws_secret_access_key,
-        )
+        ))
         self.fast_model = settings.bedrock_fast_model
 
         # Specialist instances

@@ -14,6 +14,7 @@ from app.auth import CurrentUser
 from app.config import get_settings
 from app.schemas import AgentResponse
 from app.tools.tool_registry import ToolRegistry
+from app.model_gateway import create_client
 
 logger = logging.getLogger(__name__)
 
@@ -73,7 +74,7 @@ class StoreOperationsAgent:
         history = self._conversations[conv_id]
         history.append({"role": "user", "content": [{"text": message}]})
 
-        bedrock = boto3.client("bedrock-runtime", region_name=self.settings.aws_region)
+        bedrock = create_client(bedrock_factory=lambda: boto3.client("bedrock-runtime", region_name=self.settings.aws_region))
         tool_definitions = self.tool_registry.get_tool_definitions(store_id)
         tool_calls_log: List[Dict[str, Any]] = []
 

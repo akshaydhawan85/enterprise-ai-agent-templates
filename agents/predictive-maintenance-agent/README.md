@@ -528,3 +528,15 @@ All configuration is via environment variables (or `.env` file), managed by pyda
 - [ ] Configure CloudWatch alarms for error rates
 - [ ] Enable VPC Flow Logs for network auditing
 - [ ] Rotate database credentials via Secrets Manager
+
+## Model provider
+
+This agent talks to the model through [`model_gateway.py`](backend/app/model_gateway.py). It defaults to **AWS Bedrock** and can run on the **Anthropic API** or any **OpenAI-compatible** server by setting environment variables, with no code changes:
+
+| Variable | Meaning |
+|---|---|
+| `MODEL_PROVIDER` | `bedrock` (default), `anthropic` or `openai` |
+| `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | for `anthropic` (you choose the model) |
+| `OPENAI_API_KEY`, `OPENAI_MODEL`, `OPENAI_BASE_URL` | for `openai` (base URL optional, for compatible servers) |
+
+On other providers the single model you name replaces the Bedrock model ids in this agent's settings, Bedrock-only features such as guardrails are refused, and streaming is replayed after the full reply.  Details and limits: [`templates/model-gateway`](../../templates/model-gateway).

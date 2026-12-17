@@ -557,3 +557,15 @@ All tables have appropriate indexes for query performance:
 > **User**: "What product trends should we be watching in Snacks?"
 >
 > **Agent**: Invokes `detect_trends` to scan for emerging attributes. Reports plant-based growing at 78% YoY with strong momentum, identifies lifecycle transitions for specific SKUs, and flags a cannibalization risk between two products.
+
+## Model provider
+
+This agent talks to the model through [`model_gateway.py`](backend/app/model_gateway.py). It defaults to **AWS Bedrock** and can run on the **Anthropic API** or any **OpenAI-compatible** server by setting environment variables, with no code changes:
+
+| Variable | Meaning |
+|---|---|
+| `MODEL_PROVIDER` | `bedrock` (default), `anthropic` or `openai` |
+| `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` | for `anthropic` (you choose the model) |
+| `OPENAI_API_KEY`, `OPENAI_MODEL`, `OPENAI_BASE_URL` | for `openai` (base URL optional, for compatible servers) |
+
+On other providers the single model you name replaces the Bedrock model ids in this agent's settings, Bedrock-only features such as guardrails are refused, and streaming is replayed after the full reply.  Details and limits: [`templates/model-gateway`](../../templates/model-gateway).

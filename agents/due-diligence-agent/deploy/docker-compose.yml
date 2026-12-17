@@ -14,6 +14,13 @@ services:
       REDIS_URL: redis://redis:6379/0
       AWS_DEFAULT_REGION: us-east-1
       AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+      # Model provider: bedrock (default) | anthropic | openai  (see model_gateway.py)
+      MODEL_PROVIDER: ${MODEL_PROVIDER:-bedrock}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
       AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
       S3_BUCKET: mna-diligence-docs
       S3_ENDPOINT_URL: http://minio:9000

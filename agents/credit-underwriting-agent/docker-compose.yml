@@ -38,6 +38,13 @@ services:
       CU_ENVIRONMENT: docker
       CU_DEBUG: "false"
       CU_AWS_REGION: ${AWS_REGION:-us-east-1}
+      # Model provider: bedrock (default) | anthropic | openai  (see model_gateway.py)
+      MODEL_PROVIDER: ${MODEL_PROVIDER:-bedrock}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
       CU_AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
       CU_AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
       CU_BEDROCK_MODEL_ID: ${BEDROCK_MODEL_ID:-anthropic.claude-sonnet-4-20250514}

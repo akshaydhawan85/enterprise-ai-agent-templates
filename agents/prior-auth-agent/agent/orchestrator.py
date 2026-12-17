@@ -29,6 +29,7 @@ from models.schemas import (
     ServiceType,
     Urgency,
 )
+from model_gateway import create_client
 
 logger = logging.getLogger(__name__)
 
@@ -54,7 +55,7 @@ class PriorAuthOrchestrator:
             client_kwargs["aws_secret_access_key"] = settings.aws_secret_access_key
 
         try:
-            self.bedrock = boto3.client("bedrock-runtime", **client_kwargs)
+            self.bedrock = create_client(bedrock_factory=lambda: boto3.client("bedrock-runtime", **client_kwargs))
         except Exception as e:
             logger.warning(f"Could not initialize Bedrock client: {e}. Using mock mode.")
             self.bedrock = None

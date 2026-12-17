@@ -35,6 +35,13 @@ services:
       DATABASE_URL: postgresql+asyncpg://postgres:postgres@postgres:5432/portfolio_agent
       REDIS_URL: redis://redis:6379/0
       AWS_REGION: us-east-1
+      # Model provider: bedrock (default) | anthropic | openai  (see model_gateway.py)
+      MODEL_PROVIDER: ${MODEL_PROVIDER:-bedrock}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
       SECRET_KEY: dev-secret-key-change-in-production
       DEBUG: "true"
     depends_on:

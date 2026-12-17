@@ -10,6 +10,7 @@ import boto3
 
 from ..config import get_settings
 from ..tools.tool_registry import ToolRegistry
+from ..model_gateway import create_client
 
 logger = logging.getLogger(__name__)
 
@@ -45,10 +46,10 @@ class PermitAgent:
     @property
     def client(self):
         if self._client is None:
-            self._client = boto3.client(
+            self._client = create_client(bedrock_factory=lambda: boto3.client(
                 "bedrock-runtime",
                 region_name=self.settings.aws.region,
-            )
+            ))
         return self._client
 
     def _build_tool_config(self) -> dict:

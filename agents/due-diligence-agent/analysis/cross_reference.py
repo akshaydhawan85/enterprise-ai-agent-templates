@@ -29,6 +29,7 @@ from models.schemas import (
     RedFlagCategory,
 )
 from pipeline.embeddings import EmbeddingService
+from model_gateway import create_client
 
 logger = structlog.get_logger()
 
@@ -210,7 +211,7 @@ class CrossReferenceEngine:
     ):
         self.db = db
         self.embedding_service = embedding_service
-        self.bedrock = bedrock_client or boto3.client("bedrock-runtime", region_name=settings.aws_region)
+        self.bedrock = bedrock_client or create_client(bedrock_factory=lambda: boto3.client("bedrock-runtime", region_name=settings.aws_region))
         self.model_id = model_id or settings.bedrock_model_id
 
     async def run_all_checks(

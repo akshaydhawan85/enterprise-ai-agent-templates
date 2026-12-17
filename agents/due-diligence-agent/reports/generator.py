@@ -33,6 +33,7 @@ from models.schemas import (
     RedFlagCategory,
     Review,
 )
+from model_gateway import create_client
 
 logger = structlog.get_logger()
 
@@ -47,9 +48,9 @@ class ReportGenerator:
         model_id: str | None = None,
     ):
         self.db = db
-        self.bedrock = bedrock_client or boto3.client(
+        self.bedrock = bedrock_client or create_client(bedrock_factory=lambda: boto3.client(
             "bedrock-runtime", region_name=settings.aws_region
-        )
+        ))
         self.model_id = model_id or settings.bedrock_model_id
 
     async def generate_full_report(

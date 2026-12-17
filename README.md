@@ -42,7 +42,8 @@ Five principles run through every folder:
 | [`evals/`](evals) | A scenario-based harness with 10 check types and 6 scenarios, including prompt injection, refund limits and PII leakage | prove your agent behaves, and catch regressions |
 | [`agents/`](agents) | 32 full-stack reference agents (backend, MCP server, React review UI, audit trail, Terraform, tests); see [`agents/README.md`](agents/README.md) for the anatomy and a table of all 32 | see how a regulated-industry agent is structured end to end |
 | [`ci/`](ci) | A ready-to-enable GitHub Actions workflow (`ci.yml`) | run the tests on every push |
-| `run_tests.sh` | One command that runs all template and eval test suites | verify everything locally |
+| `scripts/` | `run_agent_tests.sh <agent>` runs one agent's own tests in a throwaway virtual environment; two checks keep the model gateway consistent across agents | test an agent, or guard the repository in CI |
+| `run_tests.sh` | One command that runs all template and eval test suites plus the gateway checks | verify everything locally |
 | `LICENSE` | MIT | reuse the code |
 
 ### Templates (`templates/`)
@@ -53,7 +54,7 @@ Five principles run through every folder:
 | [`rag-service`](templates/rag-service) | Retrieval-augmented generation: chunking, pluggable embedder/store/LLM, text and image ingestion, citations, and "I don't have enough information" |
 | [`repo-assistant`](templates/repo-assistant) | Ask questions about a codebase and get `path:start-end` citations; skips secrets and vendored code |
 | [`llm-adapters`](templates/llm-adapters) | One `callable(prompt) -> str` interface for Anthropic and OpenAI-compatible providers, with retries and a call budget |
-| [`model-gateway`](templates/model-gateway) | Make tool-calling agents provider-neutral: switch between AWS Bedrock, Anthropic and OpenAI-compatible APIs with `MODEL_PROVIDER`, without rewriting the agent |
+| [`model-gateway`](templates/model-gateway) | Make tool-calling agents provider-neutral: switch between AWS Bedrock, Anthropic and OpenAI-compatible APIs with `MODEL_PROVIDER`, without rewriting the agent (30 of the 32 agents use it) |
 | [`tracing`](templates/tracing) | Nested spans, JSON-lines export, OpenTelemetry-style fields and secret redaction |
 
 ### Skills (`skills/`)
@@ -101,13 +102,16 @@ curl -s localhost:8080/ingest -d '{"doc_id":"a","text":"The warranty lasts two y
 curl -s localhost:8080/query  -d '{"question":"How long is the warranty?"}'
 ```
 
+Run any agent's own tests: `scripts/run_agent_tests.sh kyc-aml-agent` (needs Python 3.12 or 3.13).
+
 Run an example agent: open `agents/<name>/README.md`, copy `.env.example` to `.env`, add your own keys, then `docker compose up --build`.
 
 ## Testing status
 The seven templates and the eval harness are covered by 50 dependency-free unit tests run by `./run_tests.sh`. The example agents under `agents/` compile cleanly; each has its own test suite that needs that agent's Python and Node dependencies installed.
 
 ## Roadmap
-- Convert the remaining agents to the model gateway (two are done: kyc-aml and contract-review)
+- Per-task model selection through the gateway (for agents that use separate fast and main models)
+- An embeddings adapter, so document-search agents are also provider-neutral
 - True token streaming through the gateway for non-Bedrock providers
 - OTLP export for the tracing template
 - More eval scenarios: tool misuse across multiple agents, data-exfiltration attempts, cost-budget drift

@@ -15,6 +15,7 @@ from botocore.config import Config as BotoConfig
 from agent.system_prompt import SYSTEM_PROMPT
 from agent.tools import TOOL_DEFINITIONS, execute_tool
 from config import get_settings
+from model_gateway import create_client
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
@@ -26,7 +27,7 @@ def _get_bedrock_client():
         region_name=settings.bedrock.region,
         retries={"max_attempts": 3, "mode": "adaptive"},
     )
-    return boto3.client("bedrock-runtime", config=boto_config)
+    return create_client(bedrock_factory=lambda: boto3.client("bedrock-runtime", config=boto_config))
 
 
 def _serialize_tool_result(result: Any) -> str:

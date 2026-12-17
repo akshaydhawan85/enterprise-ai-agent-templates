@@ -17,6 +17,7 @@ from botocore.exceptions import ClientError
 
 from app.config import get_settings
 from app.tools.tool_registry import TOOL_DEFINITIONS, execute_tool
+from app.model_gateway import create_client
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
@@ -45,7 +46,7 @@ def _build_bedrock_client():
     if settings.aws_access_key_id and settings.aws_secret_access_key:
         kwargs["aws_access_key_id"] = settings.aws_access_key_id
         kwargs["aws_secret_access_key"] = settings.aws_secret_access_key
-    return boto3.client("bedrock-runtime", **kwargs)
+    return create_client(bedrock_factory=lambda: boto3.client("bedrock-runtime", **kwargs))
 
 
 def _format_tools_for_bedrock() -> list[dict[str, Any]]:

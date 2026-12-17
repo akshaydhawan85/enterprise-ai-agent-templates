@@ -12,6 +12,7 @@ from botocore.config import Config as BotoConfig
 
 from app.config import get_config
 from app.tools.tool_registry import TOOL_REGISTRY, get_tool_definitions
+from app.model_gateway import create_client
 
 logger = logging.getLogger(__name__)
 _config = get_config()
@@ -81,7 +82,7 @@ def _get_bedrock_client():
     if _config.aws.session_token:
         kwargs["aws_session_token"] = _config.aws.session_token
 
-    return boto3.client("bedrock-runtime", **kwargs)
+    return create_client(bedrock_factory=lambda: boto3.client("bedrock-runtime", **kwargs))
 
 
 _client = None

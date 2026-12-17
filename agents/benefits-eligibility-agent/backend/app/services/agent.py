@@ -15,6 +15,7 @@ import boto3
 from botocore.config import Config as BotoConfig
 
 from ..config import settings
+from ..model_gateway import create_client
 
 logger = logging.getLogger(__name__)
 
@@ -66,7 +67,7 @@ class BedrockAgent:
                 region_name=settings.AWS_REGION,
                 retries={"max_attempts": 3, "mode": "adaptive"},
             )
-            self._client = boto3.client("bedrock-runtime", config=boto_config)
+            self._client = create_client(bedrock_factory=lambda: boto3.client("bedrock-runtime", config=boto_config))
         return self._client
 
     def _build_tool_config(self) -> dict | None:

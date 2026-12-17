@@ -25,6 +25,13 @@ services:
       DATABASE_URL: postgresql+asyncpg://permit:permit@db:5432/permit_processing
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:-change-me-in-production}
       AWS_REGION: ${AWS_REGION:-us-east-1}
+      # Model provider: bedrock (default) | anthropic | openai  (see model_gateway.py)
+      MODEL_PROVIDER: ${MODEL_PROVIDER:-bedrock}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
       BEDROCK_MODEL_ID: ${BEDROCK_MODEL_ID:-anthropic.claude-3-sonnet-20240229-v1:0}
       CORS_ORIGINS: http://localhost:5173,http://localhost:3000
       DEBUG: "true"

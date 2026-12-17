@@ -28,6 +28,7 @@ Known limits (fail closed rather than silently degrade):
 import base64
 import json
 import os
+import time
 import urllib.error
 import urllib.request
 from typing import Any, Callable, Optional
@@ -37,6 +38,10 @@ Transport = Callable[[str, dict, dict], dict]
 
 class LLMError(RuntimeError):
     pass
+
+
+class UnsupportedOperation(LLMError, AttributeError):
+    """Raised for Bedrock-only client methods (for example `invoke_model` for embeddings) on other providers."""
 
 
 def http_transport(url: str, headers: dict, body: dict, timeout: float = 120.0) -> dict:
@@ -269,10 +274,22 @@ class Gateway:
         else:
             raise LLMError(f"unknown provider {provider!r}")
 
+    def __getattr__(self, name):
+        # Only reached for attributes this class does not define, e.g. invoke_model / get_paginator.
+        raise UnsupportedOperation(
+            f"{name!r} is a Bedrock-only operation and is not available with MODEL_PROVIDER={self.__dict__.get('provider')!r}. "
+            "Embeddings and other non-chat calls need their own provider.")
+
     def converse(self, *, messages, system=None, toolConfig=None, inferenceConfig=None, modelId=None, **unsupported):
         # `modelId` is the caller's Bedrock id; other providers use the model named in the environment.
         if unsupported:
             raise LLMError(f"unsupported on {self.provider}: {sorted(unsupported)}")
+        started = time.monotonic()
+        response = self._converse(messages, system, toolConfig, inferenceConfig)
+        response["metrics"] = {"latencyMs": int((time.monotonic() - started) * 1000)}
+        return response
+
+    def _converse(self, messages, system, toolConfig, inferenceConfig):
         if self.provider == "anthropic":
             body = to_anthropic_request(self.model, messages, system, toolConfig, inferenceConfig)
             data = self.transport("https://api.anthropic.com/v1/messages",

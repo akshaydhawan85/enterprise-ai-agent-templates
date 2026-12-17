@@ -24,6 +24,13 @@ services:
     environment:
       DATABASE_URL: postgresql+asyncpg://grant_review:grant_review@db:5432/grant_review
       AWS_REGION: ${AWS_REGION:-us-east-1}
+      # Model provider: bedrock (default) | anthropic | openai  (see model_gateway.py)
+      MODEL_PROVIDER: ${MODEL_PROVIDER:-bedrock}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
       AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
       AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
       JWT_SECRET: ${JWT_SECRET:-change-me-in-production}

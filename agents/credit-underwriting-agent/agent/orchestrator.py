@@ -15,6 +15,7 @@ from botocore.exceptions import ClientError
 from agent.system_prompt import SYSTEM_PROMPT
 from agent.tools import TOOL_SPECS, execute_tool
 from config import settings
+from model_gateway import create_client
 
 logger = logging.getLogger(__name__)
 
@@ -41,7 +42,7 @@ class CreditUnderwritingOrchestrator:
             client_kwargs["aws_secret_access_key"] = settings.aws_secret_access_key
 
         try:
-            self.bedrock = boto3.client("bedrock-runtime", **client_kwargs)
+            self.bedrock = create_client(bedrock_factory=lambda: boto3.client("bedrock-runtime", **client_kwargs))
         except Exception as e:
             logger.warning(f"Could not initialize Bedrock client: {e}. Using mock mode.")
             self.bedrock = None

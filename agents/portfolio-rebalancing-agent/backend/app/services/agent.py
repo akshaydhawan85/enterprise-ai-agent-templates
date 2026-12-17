@@ -14,6 +14,7 @@ import boto3
 from botocore.config import Config as BotoConfig
 
 from app.config import get_settings
+from app.model_gateway import create_client
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
@@ -56,14 +57,14 @@ include estimated costs, tax impact, and priority ranking.
     def client(self):
         """Lazy-initialise the Bedrock Runtime client."""
         if self._client is None:
-            self._client = boto3.client(
+            self._client = create_client(bedrock_factory=lambda: boto3.client(
                 "bedrock-runtime",
                 region_name=self.region,
                 config=BotoConfig(
                     retries={"max_attempts": 3, "mode": "adaptive"},
                     read_timeout=120,
                 ),
-            )
+            ))
         return self._client
 
     def get_tool_definitions(self) -> List[Dict[str, Any]]:

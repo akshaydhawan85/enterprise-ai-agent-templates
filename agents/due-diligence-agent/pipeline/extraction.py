@@ -23,6 +23,7 @@ from auth.deal_isolation import DealIsolationContext
 from config import settings
 from models.schemas import Chunk, Document, SearchResult
 from pipeline.embeddings import EmbeddingService
+from model_gateway import create_client
 
 logger = structlog.get_logger()
 
@@ -113,7 +114,7 @@ class ClauseExtractor:
     ):
         self.db = db
         self.embedding_service = embedding_service
-        self.bedrock = bedrock_client or boto3.client("bedrock-runtime", region_name=settings.aws_region)
+        self.bedrock = bedrock_client or create_client(bedrock_factory=lambda: boto3.client("bedrock-runtime", region_name=settings.aws_region))
         self.model_id = model_id or settings.bedrock_model_id
 
     async def extract_from_document(

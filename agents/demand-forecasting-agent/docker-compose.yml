@@ -9,6 +9,13 @@ services:
       - DF_DATABASE_URL=sqlite+aiosqlite:///./demand_forecast.db
       - DF_JWT_SECRET=dev-secret-change-in-prod
       - DF_AWS_REGION=us-east-1
+      # Model provider: bedrock (default) | anthropic | openai  (see model_gateway.py)
+      - MODEL_PROVIDER=${MODEL_PROVIDER:-bedrock}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - ANTHROPIC_MODEL=${ANTHROPIC_MODEL:-}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - OPENAI_MODEL=${OPENAI_MODEL:-}
+      - OPENAI_BASE_URL=${OPENAI_BASE_URL:-}
       - DF_BEDROCK_MODEL_ID=anthropic.claude-sonnet-4-20250514
       - DF_LOG_LEVEL=INFO
       - DF_CORS_ORIGINS=["http://localhost:5173","http://localhost:3000"]

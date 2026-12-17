@@ -12,6 +12,7 @@ import boto3
 from agent.system_prompt import DISCLAIMER_TEXT, SYSTEM_PROMPT
 from agent.tools import ToolExecutor, get_tool_config
 from config import get_settings
+from model_gateway import create_client
 
 logger = logging.getLogger(__name__)
 
@@ -25,12 +26,12 @@ class AgentOrchestrator:
         settings = get_settings()
         self._model_id = settings.bedrock_model_id
         self._max_tokens = settings.bedrock_max_tokens
-        self._client = boto3.client(
+        self._client = create_client(bedrock_factory=lambda: boto3.client(
             "bedrock-runtime",
             region_name=settings.aws_region,
             aws_access_key_id=settings.aws_access_key_id or None,
             aws_secret_access_key=settings.aws_secret_access_key or None,
-        )
+        ))
         self._executor = ToolExecutor()
 
     async def run(

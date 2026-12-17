@@ -40,6 +40,7 @@ from pipeline.extraction import ClauseExtractor
 from pipeline.ingestion import DocumentParser
 from reports.generator import ReportGenerator
 from review.workflow import ReviewWorkflowService
+from model_gateway import create_client
 
 logger = structlog.get_logger()
 
@@ -56,9 +57,9 @@ class DiligenceOrchestrator:
     ):
         self.db = db
         self.deal_context = deal_context
-        self.bedrock = bedrock_client or boto3.client(
+        self.bedrock = bedrock_client or create_client(bedrock_factory=lambda: boto3.client(
             "bedrock-runtime", region_name=settings.aws_region
-        )
+        ))
         self.model_id = model_id or settings.bedrock_model_id
 
         # Initialize services

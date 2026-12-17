@@ -27,6 +27,13 @@ services:
       ESG_DATABASE_URL: postgresql+asyncpg://esg:esg@postgres:5432/esg_reporting
       ESG_JWT_SECRET: ${ESG_JWT_SECRET:-change-me-in-production}
       ESG_AWS_REGION: ${AWS_REGION:-us-east-1}
+      # Model provider: bedrock (default) | anthropic | openai  (see model_gateway.py)
+      MODEL_PROVIDER: ${MODEL_PROVIDER:-bedrock}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
       ESG_AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
       ESG_AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
       ESG_BEDROCK_MODEL_ID: ${ESG_BEDROCK_MODEL_ID:-anthropic.claude-3-sonnet-20240229-v1:0}

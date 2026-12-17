@@ -15,20 +15,21 @@ from botocore.config import Config as BotoConfig
 
 from ..config import settings
 from ..tools.tool_registry import TOOL_DEFINITIONS, TOOL_FUNCTIONS
+from ..model_gateway import create_client
 
 logger = logging.getLogger(__name__)
 
 
 def _build_client():
     """Build a Bedrock Runtime client."""
-    return boto3.client(
+    return create_client(bedrock_factory=lambda: boto3.client(
         "bedrock-runtime",
         region_name=settings.aws_region,
         config=BotoConfig(
             retries={"max_attempts": 3, "mode": "adaptive"},
             read_timeout=120,
         ),
-    )
+    ))
 
 
 SYSTEM_PROMPT = """You are a Demand Forecasting AI Assistant for supply chain planning.

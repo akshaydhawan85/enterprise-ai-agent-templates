@@ -23,6 +23,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from agent.system_prompt import SYSTEM_PROMPT
 from agent.tools import TOOL_SPECS, execute_tool
 from config import settings
+from model_gateway import create_client
 
 logger = logging.getLogger(__name__)
 
@@ -57,10 +58,10 @@ class OrchestratorResult:
 
 def _build_bedrock_client() -> Any:
     """Create a boto3 bedrock-runtime client."""
-    return boto3.client(
+    return create_client(bedrock_factory=lambda: boto3.client(
         "bedrock-runtime",
         region_name=settings.AWS_REGION,
-    )
+    ))
 
 
 def _build_user_message(text: str) -> dict[str, Any]:

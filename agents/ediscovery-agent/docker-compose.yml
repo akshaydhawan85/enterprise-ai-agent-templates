@@ -9,6 +9,13 @@ services:
       EDISCOVERY_DATABASE_URL: postgresql+asyncpg://ediscovery:ediscovery@postgres:5432/ediscovery
       EDISCOVERY_REDIS_URL: redis://redis:6379/0
       EDISCOVERY_AWS_REGION: ${AWS_REGION:-us-east-1}
+      # Model provider: bedrock (default) | anthropic | openai  (see model_gateway.py)
+      MODEL_PROVIDER: ${MODEL_PROVIDER:-bedrock}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
       EDISCOVERY_AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
       EDISCOVERY_AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
       EDISCOVERY_JWT_SECRET: ${JWT_SECRET:-change-me-in-production}

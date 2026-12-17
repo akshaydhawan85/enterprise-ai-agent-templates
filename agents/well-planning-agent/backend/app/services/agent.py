@@ -21,6 +21,7 @@ from app.config import get_settings
 from app.models import Well
 from app.schemas import AgentChatResponse
 from app.tools.tool_registry import TOOL_DEFINITIONS, ToolRegistry
+from app.model_gateway import create_client
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
@@ -56,12 +57,12 @@ Units: Use oilfield units (ft, ppg, psi, lb/ft) unless the user requests metric.
     def __init__(self, db: AsyncSession) -> None:
         self.db = db
         self.tool_registry = ToolRegistry()
-        self.client = boto3.client(
+        self.client = create_client(bedrock_factory=lambda: boto3.client(
             "bedrock-runtime",
             region_name=settings.aws_region,
             aws_access_key_id=settings.aws_access_key_id or None,
             aws_secret_access_key=settings.aws_secret_access_key or None,
-        )
+        ))
 
     async def chat(
         self,

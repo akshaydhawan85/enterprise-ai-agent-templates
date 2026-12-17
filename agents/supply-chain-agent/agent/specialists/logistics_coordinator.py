@@ -16,6 +16,7 @@ import boto3
 from config import settings
 from agent.tools import LOGISTICS_COORDINATOR_TOOLS
 from integrations.logistics import LogisticsClient
+from model_gateway import create_client
 
 logger = logging.getLogger(__name__)
 
@@ -35,12 +36,12 @@ class LogisticsCoordinator:
     )
 
     def __init__(self) -> None:
-        self.bedrock = boto3.client(
+        self.bedrock = create_client(bedrock_factory=lambda: boto3.client(
             "bedrock-runtime",
             region_name=settings.aws_region,
             aws_access_key_id=settings.aws_access_key_id,
             aws_secret_access_key=settings.aws_secret_access_key,
-        )
+        ))
         self.model_id = settings.bedrock_full_model
         self.logistics = LogisticsClient()
 

@@ -186,6 +186,18 @@ class Factory(unittest.TestCase):
         with self.assertRaises(LLMError):
             g.converse(messages=[], guardrailConfig={"guardrailIdentifier": "g"})
 
+    def test_bedrock_only_methods_fail_clearly(self):
+        g = Gateway("anthropic", transport=lambda *a: {}, env=ENV_A)
+        with self.assertRaises(mg.UnsupportedOperation) as cm:
+            g.invoke_model(modelId="amazon.titan-embed-text-v2:0", body="{}")
+        self.assertIn("Bedrock-only", str(cm.exception))
+        self.assertFalse(hasattr(g, "get_paginator"))  # still an AttributeError for hasattr() probes
+
+    def test_response_carries_bedrock_style_metrics(self):
+        g = Gateway("anthropic", transport=lambda *a: {"content": [{"type": "text", "text": "x"}], "stop_reason": "end_turn"}, env=ENV_A)
+        r = g.converse(messages=[{"role": "user", "content": [{"text": "hi"}]}])
+        self.assertIn("latencyMs", r["metrics"])
+
     def test_document_block_unsupported(self):
         with self.assertRaises(LLMError):
             mg.to_anthropic_request("m", [{"role": "user", "content": [{"document": {"name": "d"}}]}], None, None, None)

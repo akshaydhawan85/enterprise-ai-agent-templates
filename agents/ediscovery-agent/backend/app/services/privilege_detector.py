@@ -8,6 +8,7 @@ import re
 import uuid
 from dataclasses import dataclass, field
 from typing import Any
+from app.model_gateway import create_client
 
 logger = logging.getLogger(__name__)
 
@@ -421,9 +422,9 @@ Respond in JSON:
             import boto3
 
             if not self._bedrock_client:
-                self._bedrock_client = boto3.client(
+                self._bedrock_client = create_client(bedrock_factory=lambda: boto3.client(
                     "bedrock-runtime", region_name=settings.aws_region
-                )
+                ))
             response = self._bedrock_client.converse(
                 modelId=settings.bedrock_model_id,
                 messages=[{"role": "user", "content": [{"text": prompt}]}],

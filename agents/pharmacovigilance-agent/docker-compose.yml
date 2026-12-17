@@ -48,6 +48,13 @@ services:
       CORS_ORIGINS: '["http://localhost:5173","http://localhost:3000"]'
       AWS_DEFAULT_REGION: us-east-1
       BEDROCK_MODEL_ID: us.anthropic.claude-sonnet-4-20250514
+      # Model provider: bedrock (default) | anthropic | openai  (see model_gateway.py)
+      MODEL_PROVIDER: ${MODEL_PROVIDER:-bedrock}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
       LOG_LEVEL: INFO
     ports:
       - "8000:8000"
