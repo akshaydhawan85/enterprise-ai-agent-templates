@@ -18,15 +18,20 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    JSON,
     Numeric,
     String,
     Text,
     UniqueConstraint,
+    Uuid,
     func,
 )
-from sqlalchemy.dialects.postgresql import JSONB, UUID
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.asyncio import AsyncAttrs, create_async_engine, async_sessionmaker
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+
+# JSONB on PostgreSQL (what production uses); plain JSON elsewhere so the tests can run on SQLite.
+JSONType = JSON().with_variant(JSONB(), "postgresql")
 
 
 # ---------------------------------------------------------------------------
@@ -94,13 +99,13 @@ class ApprovalTier(str, enum.Enum):
 class Jurisdiction(Base):
     __tablename__ = "jurisdictions"
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     code: Mapped[str] = mapped_column(String(10), unique=True, nullable=False, index=True)
     name: Mapped[str] = mapped_column(String(200), nullable=False)
     country_code: Mapped[str] = mapped_column(String(3), nullable=False, index=True)
     parent_code: Mapped[str | None] = mapped_column(String(10), ForeignKey("jurisdictions.code"), nullable=True)
-    tax_types: Mapped[dict] = mapped_column(JSONB, default=dict)
-    filing_requirements: Mapped[dict] = mapped_column(JSONB, default=dict)
+    tax_types: Mapped[dict] = mapped_column(JSONType, default=dict)
+    filing_requirements: Mapped[dict] = mapped_column(JSONType, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
@@ -108,8 +113,8 @@ class Jurisdiction(Base):
 class TaxPosition(Base):
     __tablename__ = "tax_positions"
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    workpaper_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("workpapers.id"), nullable=False, index=True)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    workpaper_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("workpapers.id"), nullable=False, index=True)
     jurisdiction_code: Mapped[str] = mapped_column(String(10), ForeignKey("jurisdictions.code"), nullable=False)
     tax_type: Mapped[TaxType] = mapped_column(Enum(TaxType), nullable=False)
     description: Mapped[str] = mapped_column(Text, nullable=False)
@@ -118,7 +123,7 @@ class TaxPosition(Base):
     risk_level: Mapped[RiskLevel] = mapped_column(Enum(RiskLevel), nullable=False)
     analysis: Mapped[str] = mapped_column(Text, nullable=False)
     disclaimer: Mapped[str] = mapped_column(Text, nullable=False)
-    calculation_details: Mapped[dict] = mapped_column(JSONB, default=dict)
+    calculation_details: Mapped[dict] = mapped_column(JSONType, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
@@ -129,8 +134,8 @@ class TaxPosition(Base):
 class AuthorityCitation(Base):
     __tablename__ = "authority_citations"
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    tax_position_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("tax_positions.id"), nullable=False, index=True)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    tax_position_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("tax_positions.id"), nullable=False, index=True)
     authority_type: Mapped[AuthorityType] = mapped_column(Enum(AuthorityType), nullable=False)
     citation_ref: Mapped[str] = mapped_column(String(500), nullable=False)
     title: Mapped[str] = mapped_column(String(500), nullable=False)
@@ -145,7 +150,7 @@ class AuthorityCitation(Base):
 class Workpaper(Base):
     __tablename__ = "workpapers"
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     title: Mapped[str] = mapped_column(String(500), nullable=False)
     engagement_id: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
     entity_name: Mapped[str] = mapped_column(String(300), nullable=False)
@@ -160,7 +165,7 @@ class Workpaper(Base):
     reviewer_id: Mapped[str | None] = mapped_column(String(100), nullable=True)
     materiality_amount: Mapped[Decimal | None] = mapped_column(Numeric(18, 2), nullable=True)
     approval_tier: Mapped[ApprovalTier | None] = mapped_column(Enum(ApprovalTier), nullable=True)
-    content: Mapped[dict] = mapped_column(JSONB, default=dict)
+    content: Mapped[dict] = mapped_column(JSONType, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
     submitted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
@@ -173,8 +178,8 @@ class Workpaper(Base):
 class ReviewEvent(Base):
     __tablename__ = "review_events"
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    workpaper_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("workpapers.id"), nullable=False, index=True)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    workpaper_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("workpapers.id"), nullable=False, index=True)
     actor_id: Mapped[str] = mapped_column(String(100), nullable=False)
     from_status: Mapped[WorkpaperStatus] = mapped_column(Enum(WorkpaperStatus), nullable=False)
     to_status: Mapped[WorkpaperStatus] = mapped_column(Enum(WorkpaperStatus), nullable=False)
@@ -187,7 +192,7 @@ class ReviewEvent(Base):
 class EvidenceDocument(Base):
     __tablename__ = "evidence_documents"
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     engagement_id: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
     filename: Mapped[str] = mapped_column(String(500), nullable=False)
     content_type: Mapped[str] = mapped_column(String(100), nullable=False)
@@ -196,7 +201,7 @@ class EvidenceDocument(Base):
     s3_version_id: Mapped[str | None] = mapped_column(String(200), nullable=True)
     file_hash_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
     file_size_bytes: Mapped[int] = mapped_column(Integer, nullable=False)
-    tags: Mapped[dict] = mapped_column(JSONB, default=dict)
+    tags: Mapped[dict] = mapped_column(JSONType, default=dict)
     uploaded_by: Mapped[str] = mapped_column(String(100), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
@@ -206,9 +211,9 @@ class EvidenceDocument(Base):
 class EvidenceLink(Base):
     __tablename__ = "evidence_links"
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    tax_position_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("tax_positions.id"), nullable=False, index=True)
-    document_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("evidence_documents.id"), nullable=False, index=True)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    tax_position_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("tax_positions.id"), nullable=False, index=True)
+    document_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("evidence_documents.id"), nullable=False, index=True)
     link_type: Mapped[str] = mapped_column(String(50), nullable=False)  # "supporting", "calculation", "authority"
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
@@ -224,7 +229,7 @@ class EvidenceLink(Base):
 class FilingDeadline(Base):
     __tablename__ = "filing_deadlines"
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     jurisdiction_code: Mapped[str] = mapped_column(String(10), ForeignKey("jurisdictions.code"), nullable=False, index=True)
     entity_name: Mapped[str] = mapped_column(String(300), nullable=False)
     engagement_id: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
@@ -248,7 +253,7 @@ class FilingDeadline(Base):
 class Delegation(Base):
     __tablename__ = "delegations"
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     delegator_id: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
     delegate_id: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
     approval_tier: Mapped[ApprovalTier] = mapped_column(Enum(ApprovalTier), nullable=False)
@@ -263,12 +268,12 @@ class Delegation(Base):
 class AuditLog(Base):
     __tablename__ = "audit_log"
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     entity_type: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
-    entity_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False, index=True)
+    entity_id: Mapped[uuid.UUID] = mapped_column(Uuid, nullable=False, index=True)
     action: Mapped[str] = mapped_column(String(50), nullable=False)
     actor_id: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
-    details: Mapped[dict] = mapped_column(JSONB, default=dict)
+    details: Mapped[dict] = mapped_column(JSONType, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     __table_args__ = (

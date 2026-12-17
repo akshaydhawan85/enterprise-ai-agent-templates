@@ -53,6 +53,8 @@ class EvidenceChain:
                 selectinload(TaxPosition.evidence_links).selectinload(EvidenceLink.document),
             )
             .where(TaxPosition.id == tax_position_id)
+            # Reload collections already in the session, or citations added since the last read are missed
+            .execution_options(populate_existing=True)
         )
         result = await session.execute(stmt)
         position = result.scalar_one_or_none()

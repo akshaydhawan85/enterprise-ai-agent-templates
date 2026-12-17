@@ -93,7 +93,8 @@ class ConsentManager:
                     "SELECT status, expires_at FROM patient_consent "
                     "WHERE patient_id = :patient_id AND purpose = :purpose "
                     "ORDER BY granted_at DESC LIMIT 1"
-                ),
+                # Typed so expires_at comes back as a datetime on every driver (SQLite returns text)
+                ).columns(status=String(), expires_at=DateTime(timezone=True)),
                 {"patient_id": patient_id, "purpose": purpose.value},
             )
             row = result.mappings().first()
@@ -127,7 +128,10 @@ class ConsentManager:
             if status == ConsentStatus.EXPIRED:
                 return False
 
-            if row["expires_at"] and row["expires_at"] < now:
+            expires_at = row["expires_at"]
+            if expires_at and expires_at.tzinfo is None:
+                expires_at = expires_at.replace(tzinfo=timezone.utc)  # stored as UTC; some drivers drop the zone
+            if expires_at and expires_at < now:
                 logger.warning(
                     "Consent expired for patient=%s purpose=%s",
                     patient_id,

@@ -144,7 +144,7 @@ class TestSubawardMonitoring:
         assert result.status == ComplianceStatus.NOT_APPLICABLE
 
     def test_subawards_no_plan_non_compliant(self, engine):
-        result = engine.check_subaward_monitoring(True, monitoring_plan=False)
+        result = engine.check_subaward_monitoring(True, has_monitoring_plan=False)
         assert result.status == ComplianceStatus.NON_COMPLIANT
 
     def test_subawards_with_plan_compliant(self, engine):

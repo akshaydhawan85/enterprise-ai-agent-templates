@@ -503,12 +503,15 @@ class NLPExtractor:
 
     def _detect_certainty(self, context: str, term_offset: int) -> Certainty:
         """Check for negation / uncertainty cues in the surrounding context."""
-        pre_text = context[:term_offset]
+        pre_text = context[:term_offset][-60:]
+        # Cues don't carry past a sentence or clause end: "No signs of appendicitis. Assessment: UTI"
+        # must not negate the UTI
+        pre_text = re.split(r"[.;\n]", pre_text)[-1]
         for pat in self._negation_re:
-            if pat.search(pre_text[-60:] if len(pre_text) > 60 else pre_text):
+            if pat.search(pre_text):
                 return Certainty.NEGATED
         for pat, certainty in self._uncertainty_re:
-            if pat.search(pre_text[-60:] if len(pre_text) > 60 else pre_text):
+            if pat.search(pre_text):
                 return certainty
         return Certainty.CONFIRMED
 

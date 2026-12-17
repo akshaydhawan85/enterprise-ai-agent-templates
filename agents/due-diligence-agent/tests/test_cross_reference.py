@@ -35,7 +35,7 @@ from tests.conftest import (
 
 @pytest.fixture
 def deal_context():
-    deal = make_deal_room(id="xref-deal-1")
+    deal = make_deal_room()  # deal ids are UUID columns, so use a real UUID
     return DealIsolationContext(deal)
 
 

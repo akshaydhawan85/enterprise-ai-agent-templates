@@ -209,9 +209,11 @@ ACTION_PATTERNS: dict[str, list[str]] = {
     ],
     "dose_reduced": [
         "dose reduced", "dose decreased", "dose lowered", "reduced dose",
+        "dose was reduced", "dose was decreased", "dose was lowered",
     ],
     "dose_increased": [
         "dose increased", "dose escalated", "dose raised",
+        "dose was increased", "dose was escalated", "dose was raised",
     ],
     "unchanged": [
         "dose unchanged", "continued", "maintained", "dose not changed",
@@ -392,8 +394,10 @@ def extract_outcome(narrative: str) -> str:
     """Extract the outcome of adverse events from narrative text."""
     text = narrative.lower()
 
-    # Check patterns in order of severity
-    for outcome, patterns in OUTCOME_PATTERNS.items():
+    # Check patterns in order of severity, so "not recovered" is not read as "recovered"
+    severity_order = ["fatal", "not_recovered", "recovering", "recovered"]
+    ordered = sorted(OUTCOME_PATTERNS.items(), key=lambda kv: severity_order.index(kv[0]) if kv[0] in severity_order else -1)
+    for outcome, patterns in ordered:
         for pattern in patterns:
             if pattern in text:
                 return outcome

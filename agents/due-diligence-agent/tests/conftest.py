@@ -12,6 +12,7 @@ Provides:
 from __future__ import annotations
 
 import json
+import sys
 import uuid
 from datetime import datetime, timezone, timedelta
 from typing import AsyncGenerator
@@ -69,7 +70,14 @@ TEST_SETTINGS = Settings(
 @pytest.fixture(autouse=True)
 def _patch_settings(monkeypatch):
     """Replace global settings with test settings everywhere."""
+    import config
+
+    original = config.settings
     monkeypatch.setattr("config.settings", TEST_SETTINGS)
+    # Modules that did `from config import settings` hold their own reference; swap those too
+    for module in list(sys.modules.values()):
+        if module is not config and getattr(module, "settings", None) is original:
+            monkeypatch.setattr(module, "settings", TEST_SETTINGS)
 
 
 # ---------------------------------------------------------------------------
@@ -217,6 +225,9 @@ def make_deal_room(**overrides) -> DealRoom:
         "s3_prefix": f"deals/{deal_id}/",
         "vector_namespace": f"deal_{deal_id[:16].replace('-', '')}",
         "opensearch_index": f"deal-{deal_id}",
+        # Set what the database would on insert, for rooms returned from mocks without being saved
+        "created_at": datetime.now(timezone.utc),
+        "updated_at": datetime.now(timezone.utc),
     }
     defaults.update(overrides)
     return DealRoom(**defaults)
@@ -272,6 +283,11 @@ def make_finding(deal_room_id: str, **overrides) -> Finding:
         "financial_impact_high": 2_000_000,
         "recommended_action": "Obtain written consent from ABC Corp prior to signing.",
         "created_by": "agent",
+        # Set what the database would on insert, for findings returned from mocks without being saved
+        "id": str(uuid.uuid4()),
+        "cross_references": [],
+        "created_at": datetime.now(timezone.utc),
+        "updated_at": datetime.now(timezone.utc),
     }
     defaults.update(overrides)
     return Finding(**defaults)

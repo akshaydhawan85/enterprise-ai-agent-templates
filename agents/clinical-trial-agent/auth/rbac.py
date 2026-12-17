@@ -17,6 +17,7 @@ user's role through the request lifecycle.
 from __future__ import annotations
 
 import functools
+import inspect
 import logging
 from typing import Any, Callable
 
@@ -135,6 +136,17 @@ async def get_current_user(
 
 # ── Decorator-based enforcement ───────────────────────────────────────
 
+def _with_resolved_signature(wrapper: Callable, func: Callable) -> Callable:
+    """Give FastAPI the route's signature with its annotations already resolved.
+
+    FastAPI resolves string annotations (from `from __future__ import annotations`) in the
+    globals of the callable it is handed, which for a decorated route is this module, so
+    route models like MatchRequest were unresolved and the body was read as a query param.
+    """
+    wrapper.__signature__ = inspect.signature(func, eval_str=True)
+    return wrapper
+
+
 def require_permission(resource: str, action: str) -> Callable:
     """
     Decorator that checks the current user has the required role for
@@ -186,7 +198,7 @@ def require_permission(resource: str, action: str) -> Callable:
 
             return await func(*args, **kwargs)
 
-        return wrapper
+        return _with_resolved_signature(wrapper, func)
     return decorator
 
 
@@ -215,7 +227,7 @@ def require_role(*roles: Role) -> Callable:
                     detail=f"Role '{user.role.value}' is not authorized for this operation",
                 )
             return await func(*args, **kwargs)
-        return wrapper
+        return _with_resolved_signature(wrapper, func)
     return decorator
 
 

@@ -463,10 +463,17 @@ class XBRLGenerator:
         mapped: dict[str, Decimal] = {}
         for raw_key, amount in raw_items.items():
             raw_lower = raw_key.lower()
+            # Most specific (longest) keyword wins, so "deferred tax liabilities" maps to the
+            # liability tag rather than the generic "deferred tax" expense tag
+            best_tag, best_len = None, 0
             for tag_key, keywords in mapping_keywords.items():
-                if tag_key in tag_map and any(kw in raw_lower for kw in keywords):
-                    mapped[tag_key] = amount
-                    break
+                if tag_key not in tag_map:
+                    continue
+                for kw in keywords:
+                    if kw in raw_lower and len(kw) > best_len:
+                        best_tag, best_len = tag_key, len(kw)
+            if best_tag:
+                mapped[best_tag] = amount
         return mapped
 
     def get_taxonomy_tags(self, taxonomy: str) -> dict[str, dict[str, str]]:

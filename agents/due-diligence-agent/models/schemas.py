@@ -21,13 +21,18 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    JSON,
     String,
     Text,
     UniqueConstraint,
+    Uuid,
     func,
 )
-from sqlalchemy.dialects.postgresql import JSONB, UUID
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, relationship
+
+# JSONB on PostgreSQL (what production uses); plain JSON elsewhere so the tests can run on SQLite.
+JSONType = JSON().with_variant(JSONB(), "postgresql")
 
 
 # ---------------------------------------------------------------------------
@@ -103,7 +108,7 @@ class ReviewAction(str, enum.Enum):
 class DealRoom(Base):
     __tablename__ = "deal_rooms"
 
-    id: str = Column(UUID(as_uuid=False), primary_key=True, default=lambda: str(uuid.uuid4()))
+    id: str = Column(Uuid(as_uuid=False), primary_key=True, default=lambda: str(uuid.uuid4()))
     name: str = Column(String(500), nullable=False)
     deal_type: str = Column(String(100), nullable=False)  # asset_purchase, stock_purchase, merger
     target_company: str = Column(String(500), nullable=False)
@@ -130,8 +135,8 @@ class DealRoom(Base):
 class Document(Base):
     __tablename__ = "documents"
 
-    id: str = Column(UUID(as_uuid=False), primary_key=True, default=lambda: str(uuid.uuid4()))
-    deal_room_id: str = Column(UUID(as_uuid=False), ForeignKey("deal_rooms.id"), nullable=False)
+    id: str = Column(Uuid(as_uuid=False), primary_key=True, default=lambda: str(uuid.uuid4()))
+    deal_room_id: str = Column(Uuid(as_uuid=False), ForeignKey("deal_rooms.id"), nullable=False)
     filename: str = Column(String(1000), nullable=False)
     original_path: str = Column(String(2000), nullable=False)  # path in data room
     s3_key: str = Column(String(2000), nullable=False)
@@ -141,7 +146,7 @@ class Document(Base):
     status: DocumentStatus = Column(Enum(DocumentStatus), default=DocumentStatus.PENDING, nullable=False)
     doc_type: str = Column(String(200), nullable=True)  # contract, financial, regulatory, etc.
     doc_subtype: str = Column(String(200), nullable=True)  # lease, nda, purchase_agreement, etc.
-    metadata_extracted: dict = Column(JSONB, default=dict)
+    metadata_extracted: dict = Column(JSONType, default=dict)
     data_room_doc_id: str = Column(String(500), nullable=True)
     error_message: str = Column(Text, nullable=True)
     processed_at: datetime = Column(DateTime(timezone=True), nullable=True)
@@ -159,9 +164,9 @@ class Document(Base):
 class Chunk(Base):
     __tablename__ = "chunks"
 
-    id: str = Column(UUID(as_uuid=False), primary_key=True, default=lambda: str(uuid.uuid4()))
-    document_id: str = Column(UUID(as_uuid=False), ForeignKey("documents.id"), nullable=False)
-    deal_room_id: str = Column(UUID(as_uuid=False), ForeignKey("deal_rooms.id"), nullable=False)
+    id: str = Column(Uuid(as_uuid=False), primary_key=True, default=lambda: str(uuid.uuid4()))
+    document_id: str = Column(Uuid(as_uuid=False), ForeignKey("documents.id"), nullable=False)
+    deal_room_id: str = Column(Uuid(as_uuid=False), ForeignKey("deal_rooms.id"), nullable=False)
     chunk_index: int = Column(Integer, nullable=False)
     content: str = Column(Text, nullable=False)
     page_start: int = Column(Integer, nullable=False)
@@ -174,7 +179,7 @@ class Chunk(Base):
     chunk_type: str = Column(String(50), nullable=False)  # semantic, fixed, table, header
     token_count: int = Column(Integer, nullable=False)
     embedding: list = Column(Vector(1024), nullable=True)  # Titan v2 = 1024 dims
-    chunk_metadata: dict = Column("metadata", JSONB, default=dict)  # `metadata` is reserved by SQLAlchemy
+    chunk_metadata: dict = Column("metadata", JSONType, default=dict)  # `metadata` is reserved by SQLAlchemy
     created_at: datetime = Column(DateTime(timezone=True), server_default=func.now())
 
     document = relationship("Document", back_populates="chunks")
@@ -188,18 +193,18 @@ class Chunk(Base):
 class Finding(Base):
     __tablename__ = "findings"
 
-    id: str = Column(UUID(as_uuid=False), primary_key=True, default=lambda: str(uuid.uuid4()))
-    deal_room_id: str = Column(UUID(as_uuid=False), ForeignKey("deal_rooms.id"), nullable=False)
+    id: str = Column(Uuid(as_uuid=False), primary_key=True, default=lambda: str(uuid.uuid4()))
+    deal_room_id: str = Column(Uuid(as_uuid=False), ForeignKey("deal_rooms.id"), nullable=False)
     title: str = Column(String(1000), nullable=False)
     description: str = Column(Text, nullable=False)
     category: RedFlagCategory = Column(Enum(RedFlagCategory), nullable=False)
     severity: FindingSeverity = Column(Enum(FindingSeverity), nullable=False)
     status: FindingStatus = Column(Enum(FindingStatus), default=FindingStatus.DRAFT, nullable=False)
     current_version: int = Column(Integer, default=1, nullable=False)
-    citations: list = Column(JSONB, nullable=False, default=list)
+    citations: list = Column(JSONType, nullable=False, default=list)
     # citations format: [{"document_id": "...", "filename": "...", "page": 5,
     #   "paragraph": 2, "exact_quote": "...", "chunk_id": "..."}]
-    cross_references: list = Column(JSONB, default=list)
+    cross_references: list = Column(JSONType, default=list)
     # cross_references format: [{"related_finding_id": "...", "relationship": "contradicts",
     #   "explanation": "..."}]
     financial_impact_low: float = Column(Float, nullable=True)
@@ -226,18 +231,18 @@ class Finding(Base):
 class FindingVersion(Base):
     __tablename__ = "finding_versions"
 
-    id: str = Column(UUID(as_uuid=False), primary_key=True, default=lambda: str(uuid.uuid4()))
-    finding_id: str = Column(UUID(as_uuid=False), ForeignKey("findings.id"), nullable=False)
+    id: str = Column(Uuid(as_uuid=False), primary_key=True, default=lambda: str(uuid.uuid4()))
+    finding_id: str = Column(Uuid(as_uuid=False), ForeignKey("findings.id"), nullable=False)
     version_number: int = Column(Integer, nullable=False)
     title: str = Column(String(1000), nullable=False)
     description: str = Column(Text, nullable=False)
     severity: FindingSeverity = Column(Enum(FindingSeverity), nullable=False)
     status: FindingStatus = Column(Enum(FindingStatus), nullable=False)
-    citations: list = Column(JSONB, nullable=False)
-    cross_references: list = Column(JSONB, default=list)
+    citations: list = Column(JSONType, nullable=False)
+    cross_references: list = Column(JSONType, default=list)
     change_reason: str = Column(Text, nullable=False)
     changed_by: str = Column(String(200), nullable=False)
-    snapshot: dict = Column(JSONB, nullable=False)  # full finding state at this version
+    snapshot: dict = Column(JSONType, nullable=False)  # full finding state at this version
     created_at: datetime = Column(DateTime(timezone=True), server_default=func.now())
 
     finding = relationship("Finding", back_populates="versions")
@@ -251,8 +256,8 @@ class FindingVersion(Base):
 class Review(Base):
     __tablename__ = "reviews"
 
-    id: str = Column(UUID(as_uuid=False), primary_key=True, default=lambda: str(uuid.uuid4()))
-    finding_id: str = Column(UUID(as_uuid=False), ForeignKey("findings.id"), nullable=False)
+    id: str = Column(Uuid(as_uuid=False), primary_key=True, default=lambda: str(uuid.uuid4()))
+    finding_id: str = Column(Uuid(as_uuid=False), ForeignKey("findings.id"), nullable=False)
     reviewer_id: str = Column(String(200), nullable=False)
     reviewer_name: str = Column(String(500), nullable=False)
     action: ReviewAction = Column(Enum(ReviewAction), nullable=False)
@@ -272,8 +277,8 @@ class DealAccess(Base):
     """Tracks which users have access to which deal rooms."""
     __tablename__ = "deal_access"
 
-    id: str = Column(UUID(as_uuid=False), primary_key=True, default=lambda: str(uuid.uuid4()))
-    deal_room_id: str = Column(UUID(as_uuid=False), ForeignKey("deal_rooms.id"), nullable=False)
+    id: str = Column(Uuid(as_uuid=False), primary_key=True, default=lambda: str(uuid.uuid4()))
+    deal_room_id: str = Column(Uuid(as_uuid=False), ForeignKey("deal_rooms.id"), nullable=False)
     user_id: str = Column(String(200), nullable=False)
     role: str = Column(String(50), nullable=False)  # admin, attorney, associate, viewer
     granted_by: str = Column(String(200), nullable=False)
@@ -292,13 +297,13 @@ class AuditLog(Base):
     """Immutable audit trail for compliance."""
     __tablename__ = "audit_logs"
 
-    id: str = Column(UUID(as_uuid=False), primary_key=True, default=lambda: str(uuid.uuid4()))
-    deal_room_id: str = Column(UUID(as_uuid=False), nullable=False)
+    id: str = Column(Uuid(as_uuid=False), primary_key=True, default=lambda: str(uuid.uuid4()))
+    deal_room_id: str = Column(Uuid(as_uuid=False), nullable=False)
     user_id: str = Column(String(200), nullable=False)
     action: str = Column(String(200), nullable=False)
     resource_type: str = Column(String(100), nullable=False)
     resource_id: str = Column(String(200), nullable=False)
-    details: dict = Column(JSONB, default=dict)
+    details: dict = Column(JSONType, default=dict)
     ip_address: str = Column(String(50), nullable=True)
     created_at: datetime = Column(DateTime(timezone=True), server_default=func.now())
 

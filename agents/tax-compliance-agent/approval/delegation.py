@@ -123,6 +123,7 @@ class DelegationManager:
             reason=reason,
         )
         session.add(delegation)
+        await session.flush()  # assigns delegation.id, which the audit entry needs
 
         # Audit log
         await self._audit(

@@ -20,6 +20,7 @@ import boto3
 import structlog
 from fastapi import HTTPException, Request
 from jose import JWTError, jwt
+from opensearchpy import AsyncOpenSearch
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -277,8 +278,6 @@ class DealIsolationService:
 
     async def _create_opensearch_index(self, index_name: str) -> None:
         """Create a dedicated OpenSearch index for this deal."""
-        from opensearchpy import AsyncOpenSearch
-
         client = AsyncOpenSearch(
             hosts=[{"host": settings.opensearch_host, "port": settings.opensearch_port}],
             use_ssl=settings.opensearch_use_ssl,

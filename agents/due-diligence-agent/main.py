@@ -57,7 +57,12 @@ from review.workflow import ReviewWorkflowService
 logger = structlog.get_logger()
 
 # Database setup
-engine = create_async_engine(settings.database_url, pool_size=20, max_overflow=10)
+# SQLite (used by the tests) runs without a connection pool and rejects the pool sizing options.
+_pool_options = (
+    {} if settings.database_url.startswith("sqlite")
+    else {"pool_size": settings.db_pool_size, "max_overflow": settings.db_max_overflow}
+)
+engine = create_async_engine(settings.database_url, **_pool_options)
 async_session = async_sessionmaker(engine, expire_on_commit=False)
 
 

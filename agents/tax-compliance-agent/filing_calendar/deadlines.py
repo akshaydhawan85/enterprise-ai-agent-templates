@@ -242,8 +242,8 @@ class DeadlineTracker:
             tax_year = today.year - 1  # Returns are usually for prior year
 
         jurisdictions = (
-            {jurisdiction_code: FILING_DEADLINES[jurisdiction_code]}
-            if jurisdiction_code and jurisdiction_code in FILING_DEADLINES
+            {jurisdiction_code: FILING_DEADLINES.get(jurisdiction_code, [])}
+            if jurisdiction_code
             else FILING_DEADLINES
         )
 
@@ -388,7 +388,8 @@ class DeadlineTracker:
     @staticmethod
     def _get_alert_level(days_until: int) -> str:
         """Determine alert level based on days until due date."""
-        for threshold, level in ALERT_THRESHOLDS:
+        # Tightest threshold first; in list order every deadline within 30 days was "warning"
+        for threshold, level in sorted(ALERT_THRESHOLDS):
             if days_until <= threshold:
                 return level
         return "normal"

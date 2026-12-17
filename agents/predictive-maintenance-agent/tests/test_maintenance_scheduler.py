@@ -164,7 +164,7 @@ class TestScheduleMaintenance:
         inp = ScheduleInput(
             asset_id="a1", rul_days=30, health_index=50,
             failure_cost_per_hour=10000, maintenance_cost=5000,
-            preferred_start=NOW,
+            failure_probability_30d=0.3, preferred_start=NOW,
         )
         window = schedule_maintenance(inp)
         assert window.estimated_cost > 0
@@ -173,7 +173,7 @@ class TestScheduleMaintenance:
         inp = ScheduleInput(
             asset_id="a1", rul_days=60, health_index=70,
             failure_cost_per_hour=10000, maintenance_cost=5000,
-            preferred_start=NOW,
+            failure_probability_30d=0.1, preferred_start=NOW,
         )
         window = schedule_maintenance(inp)
         assert len(window.rationale) > 0

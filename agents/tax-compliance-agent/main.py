@@ -300,6 +300,8 @@ async def submit_workpaper_for_review(
         wp = await _four_eyes.submit_for_review(
             session, workpaper_id, body.submitter_id, body.comment
         )
+        # Reload columns the database set on update (updated_at); reading them lazily fails under asyncio
+        await session.refresh(wp)
         return WorkpaperOut.model_validate(wp)
     except FourEyesError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
@@ -337,6 +339,7 @@ async def approve_workpaper(
             wp = await _four_eyes.return_for_revision(
                 session, workpaper_id, body.reviewer_id, body.comment
             )
+        await session.refresh(wp)  # see submit_workpaper_for_review
         return WorkpaperOut.model_validate(wp)
     except FourEyesError as exc:
         raise HTTPException(status_code=400, detail=str(exc))

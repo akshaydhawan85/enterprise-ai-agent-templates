@@ -131,7 +131,8 @@ class TestOrchestrator:
         # The orchestrator builds context prefix — we check the call was made
         call_args = mock_boto3_client["bedrock"].converse.call_args
         messages = call_args.kwargs.get("messages", call_args[1].get("messages", []))
-        user_msg = messages[-1]["content"][0]["text"]
+        # The orchestrator keeps appending to this same list, so find the user turn rather than taking the last
+        user_msg = next(m for m in messages if m["role"] == "user")["content"][0]["text"]
         assert "UK" in user_msg
         assert "ENG-001" in user_msg
 

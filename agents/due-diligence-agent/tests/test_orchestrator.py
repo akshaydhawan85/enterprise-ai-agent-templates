@@ -37,7 +37,7 @@ from tests.conftest import (
 
 @pytest.fixture
 def deal_room(db_session):
-    deal = make_deal_room(id="orch-deal-1")
+    deal = make_deal_room()  # deal ids are UUID columns, so use a real UUID
     return deal
 
 
@@ -54,12 +54,13 @@ def orchestrator(db_session, deal_context, mock_bedrock):
          patch("agent.orchestrator.RedFlagDetector") as MockRedFlag, \
          patch("agent.orchestrator.CrossReferenceEngine") as MockCrossRef, \
          patch("agent.orchestrator.ReportGenerator") as MockReport, \
-         patch("agent.orchestrator.ReviewWorkflowService"):
+         patch("agent.orchestrator.ReviewWorkflowService") as MockReview:
 
         MockRedFlag.return_value.scan_all_categories = AsyncMock(return_value=[])
         MockRedFlag.return_value.create_findings_from_flags = AsyncMock(return_value=[])
         MockCrossRef.return_value.run_all_checks = AsyncMock(return_value=[])
         MockCrossRef.return_value.create_findings_from_cross_refs = AsyncMock(return_value=[])
+        MockReview.return_value.bulk_submit = AsyncMock(return_value=[])
         MockReport.return_value.generate_full_report = AsyncMock(return_value={
             "metadata": {"total_findings": 0},
         })

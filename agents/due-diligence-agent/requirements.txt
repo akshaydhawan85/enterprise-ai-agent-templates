@@ -11,7 +11,7 @@ python-multipart==0.0.12
 pypdf==5.0.0
 python-docx==1.1.0
 tiktoken==0.8.0
-opensearch-py==2.7.0
+opensearch-py[async]==2.7.0  # AsyncOpenSearch needs the async extra (aiohttp)
 redis==5.1.0
 httpx==0.27.0
 tenacity==9.0.0

@@ -404,7 +404,7 @@ class TestUKiXBRLGeneration:
             },
         )
         assert "5000000" in html
-        assert "999" not in html
+        assert ">999</ix:nonFraction>" not in html  # bare "999" also matches the w3.org/1999 namespace URLs
 
     def test_full_8_line_items(self, generator: XBRLGenerator):
         items = {key: Decimal(str((i + 1) * 50000)) for i, key in enumerate(UK_CT600_TAGS)}

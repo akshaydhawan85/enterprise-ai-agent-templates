@@ -14,7 +14,7 @@ from app.models import RFP, Vendor, User, UserRole, SpendCategory, RFPStatus
 async def seed_vendor(db_session):
     v = Vendor(name="Test Vendor Corp", country="US", quality_score=80, on_time_delivery_rate=95, esg_score=70, composite_score=75)
     db_session.add(v)
-    await db_session.flush()
+    await db_session.commit()  # the app reads through its own connections, which only see committed rows
     return v
 
 
@@ -22,7 +22,7 @@ async def seed_vendor(db_session):
 async def seed_rfp(db_session, test_user):
     rfp = RFP(title="Test RFP", category=SpendCategory.IT_HARDWARE, created_by=test_user.id, status=RFPStatus.DRAFT)
     db_session.add(rfp)
-    await db_session.flush()
+    await db_session.commit()  # the app reads through its own connections, which only see committed rows
     return rfp
 
 

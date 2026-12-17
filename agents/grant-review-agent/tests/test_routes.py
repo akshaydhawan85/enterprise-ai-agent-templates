@@ -48,7 +48,7 @@ class TestAuth:
         checker = RoleChecker(["admin", "reviewer"])
         import asyncio
         user = {"user_id": uuid.uuid4(), "email": "a@b.com", "role": "admin"}
-        result = asyncio.get_event_loop().run_until_complete(checker(user))
+        result = asyncio.run(checker(user))
         assert result["role"] == "admin"
 
     def test_role_checker_denies(self):
@@ -58,7 +58,7 @@ class TestAuth:
         import asyncio
         user = {"user_id": uuid.uuid4(), "email": "a@b.com", "role": "reviewer"}
         with pytest.raises(HTTPException):
-            asyncio.get_event_loop().run_until_complete(checker(user))
+            asyncio.run(checker(user))
 
 
 # ---------- Schema Validation ----------

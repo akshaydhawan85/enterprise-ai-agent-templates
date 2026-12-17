@@ -64,8 +64,9 @@ def _make_mock_policy():
 class TestHealthEndpoint:
     """Test the /health endpoint."""
 
-    @patch("main.check_db_health", new_callable=AsyncMock)
-    @patch("main.count_active_claims", new_callable=AsyncMock)
+    # health_check imports these at call time, so patch them where they are defined
+    @patch("integrations.claims_db.check_db_health", new_callable=AsyncMock)
+    @patch("integrations.claims_db.count_active_claims", new_callable=AsyncMock)
     def test_health_check(self, mock_count, mock_db):
         mock_db.return_value = "connected"
         mock_count.return_value = 5

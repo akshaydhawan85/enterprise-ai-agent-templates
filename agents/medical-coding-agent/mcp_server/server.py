@@ -77,7 +77,7 @@ SERVER_CAPABILITIES = {
 
 async def handle_initialize(params: dict, session_id: str) -> dict:
     """Handle the initialize request."""
-    sessions[session_id]["initialized"] = True
+    sessions.setdefault(session_id, {"created": True})["initialized"] = True
     return {
         "protocolVersion": MCP_PROTOCOL_VERSION,
         "capabilities": SERVER_CAPABILITIES,

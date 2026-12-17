@@ -93,11 +93,13 @@ class TestToolsCall:
 
     @pytest.mark.asyncio
     async def test_call_unknown_tool(self):
-        result = await handle_tools_call({
-            "name": "unknown_tool",
-            "arguments": {},
-        }, "test-session")
-        assert result["isError"] is True
+        # Per the MCP spec an unknown tool is a protocol error (JSON-RPC error from the dispatcher),
+        # not an isError tool result
+        with pytest.raises(ValueError, match="Unknown tool"):
+            await handle_tools_call({
+                "name": "unknown_tool",
+                "arguments": {},
+            }, "test-session")
 
     @pytest.mark.asyncio
     async def test_call_calculate_reimbursement(self):

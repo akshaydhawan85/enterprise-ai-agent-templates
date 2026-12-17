@@ -203,8 +203,13 @@ class TestChunking:
 
     def test_chunk_document_combines_strategies(self):
         paras = self._make_paragraphs(30, words_per=80)
+        # Large enough to clear the chunker's skip-trivially-small-tables cutoff (10 tokens)
         tables = [
-            TableContent(page_number=1, rows=[["A", "B"], ["1", "2"]]),
+            TableContent(page_number=1, rows=[
+                ["Contract", "Counterparty", "Annual Value", "Change of Control"],
+                ["Master Services Agreement", "ABC Corp", "$2,500,000", "Consent required"],
+                ["License Agreement", "XYZ Ltd", "$800,000", "Termination right"],
+            ]),
         ]
         parsed = ParsedDocument(
             pages=[],
