@@ -164,12 +164,17 @@ class ClaimAnalyzer:
         claim_number = int(match.group(1))
         body = match.group(2).strip()
 
-        # Determine if dependent
-        parent_number = self._find_parent_claim(body)
-        is_independent = parent_number is None
-
         # Find transitional phrase
         transitional, split_pos = self._find_transitional_phrase(body)
+
+        # Dependency and claim category are stated in the opening ("The system of claim 6, wherein",
+        # "A method for ..."). A claim-number reference deeper in the body, like "perform the method
+        # of claim 1", made independent system claims look like dependent method claims.
+        opening = body[:split_pos] if split_pos >= 0 else re.split(r"\bwherein\b", body, maxsplit=1, flags=re.IGNORECASE)[0]
+
+        # Determine if dependent
+        parent_number = self._find_parent_claim(opening)
+        is_independent = parent_number is None
 
         # Split into preamble and body
         if split_pos >= 0:
@@ -185,7 +190,7 @@ class ClaimAnalyzer:
             claim_body = body
 
         # Detect method claim
-        is_method = self._is_method_claim(preamble + " " + claim_body)
+        is_method = self._is_method_claim(opening)
 
         # Parse limitations
         limitations = self._parse_limitations(claim_body, is_method)

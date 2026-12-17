@@ -156,11 +156,11 @@ class TestConcentrationAssessment:
     @pytest.mark.asyncio
     async def test_no_breaches_assessment(self):
         apps = [
-            _make_approved_app("A", "Mfg", "OH", 1_000_000),
-            _make_approved_app("B", "Tech", "CA", 1_000_000),
-            _make_approved_app("C", "Health", "TX", 1_000_000),
-            _make_approved_app("D", "Retail", "NY", 1_000_000),
-            _make_approved_app("E", "Energy", "PA", 1_000_000),
+            _make_approved_app("Corp A", "Mfg", "OH", 1_000_000),
+            _make_approved_app("Corp B", "Tech", "CA", 1_000_000),
+            _make_approved_app("Corp C", "Health", "TX", 1_000_000),
+            _make_approved_app("Corp D", "Retail", "NY", 1_000_000),
+            _make_approved_app("Corp E", "Energy", "PA", 1_000_000),
         ]
         for app in apps:
             await db.create_borrower(app.borrower)

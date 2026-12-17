@@ -78,9 +78,10 @@ class TestRevenueDeclineScenarios:
         result = stress_test_engine.run(
             "app-001", single_statement, 0.065, 5_000_000, 60
         )
+        # Declines are negative (-0.1, -0.2, ...), so sort on magnitude: shallowest first
         rev_scenarios = sorted(
             [s for s in result.scenarios if s.scenario_type == "revenue_decline"],
-            key=lambda s: s.parameter,
+            key=lambda s: abs(s.parameter),
         )
         # Deeper decline should have lower DSCR
         for i in range(1, len(rev_scenarios)):
