@@ -1,0 +1,13 @@
+fastapi==0.115.12
+uvicorn[standard]==0.34.2
+pydantic==2.11.3
+pydantic-settings==2.9.1
+httpx==0.28.1
+boto3==1.38.20
+aiokafka==0.12.0
+sqlalchemy[asyncio]==2.0.40
+asyncpg==0.30.0
+numpy==2.2.6
+scipy==1.15.3
+redis[hiredis]==5.3.0
+python-multipart==0.0.20

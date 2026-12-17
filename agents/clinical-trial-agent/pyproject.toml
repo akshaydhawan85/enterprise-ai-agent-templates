@@ -1,0 +1,42 @@
+[project]
+name = "clinical-trial-agent"
+version = "1.0.0"
+description = "HIPAA-compliant Clinical Trial Patient Matching Agent"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = [
+    "-v",
+    "--tb=short",
+    "--strict-markers",
+    "--timeout=30",
+    "-x",
+]
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "integration: marks end-to-end integration tests",
+    "phi: marks tests involving PHI handling",
+    "hipaa: marks tests verifying HIPAA compliance",
+]
+filterwarnings = [
+    "ignore::DeprecationWarning:sqlalchemy.*",
+    "ignore::DeprecationWarning:pydantic.*",
+]
+
+[tool.coverage.run]
+source = ["agent", "auth", "integrations", "models", "phi", "main", "config"]
+omit = ["tests/*", "*/mcp-server/*", "*/terraform/*", "*/ui/*"]
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true
+exclude_lines = [
+    "pragma: no cover",
+    "if __name__",
+    "if TYPE_CHECKING",
+]

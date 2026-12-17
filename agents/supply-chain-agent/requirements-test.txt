@@ -1,0 +1,8 @@
+pytest==8.3.5
+pytest-asyncio==0.25.3
+pytest-cov==6.1.1
+pytest-mock==3.14.0
+httpx==0.28.1
+respx==0.22.0
+moto[bedrock]==5.1.5
+freezegun==1.4.0

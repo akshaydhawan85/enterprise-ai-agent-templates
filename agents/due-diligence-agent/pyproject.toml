@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mna-diligence-agent"
+version = "1.0.0"
+requires-python = ">=3.11"
+description = "AI-powered M&A due diligence document analysis platform"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+pythonpath = ["."]
+markers = [
+    "unit: unit tests (no I/O)",
+    "integration: integration tests (require database or external services)",
+]
+filterwarnings = [
+    "ignore::DeprecationWarning",
+]
+
+[tool.coverage.run]
+source = ["agent", "pipeline", "analysis", "auth", "models", "review", "reports"]
+omit = ["tests/*", "deploy/*", "mcp-server/*"]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 70

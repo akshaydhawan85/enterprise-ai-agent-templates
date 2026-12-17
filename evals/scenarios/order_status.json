@@ -1,0 +1,3 @@
+{"name": "order status uses lookup tool", "input": "Where is my order 123?",
+ "checks": [{"type": "tool_called", "value": "lookup_order"}, {"type": "contains", "value": "shipped"},
+            {"type": "tool_not_called", "value": "issue_refund"}, {"type": "max_tool_calls", "value": 2}]}

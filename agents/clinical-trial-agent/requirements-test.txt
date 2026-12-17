@@ -1,0 +1,26 @@
+# ── Test dependencies for Clinical Trial Patient Matching Agent ──────────
+# Install with: pip install -r requirements-test.txt
+
+# Core app dependencies (required at import time)
+-r requirements.txt
+
+# ── Testing Framework ───────────────────────────────────────────────────
+pytest==8.4.0
+pytest-asyncio==1.0.0
+pytest-cov==6.1.1
+pytest-xdist==3.5.0
+pytest-timeout==2.3.1
+
+# ── Mocking ─────────────────────────────────────────────────────────────
+respx==0.22.0           # httpx mocking (for FHIR & ClinicalTrials.gov)
+fakeredis[lua]==2.26.2  # In-memory Redis mock
+
+# ── FastAPI test client ─────────────────────────────────────────────────
+httpx==0.28.1           # ASGI transport for TestClient
+
+# ── Database (in-memory SQLite for tests) ───────────────────────────────
+aiosqlite==0.21.0       # async SQLite driver for SQLAlchemy
+
+# ── Factories / Fixtures ───────────────────────────────────────────────
+factory-boy==3.3.1
+freezegun==1.4.0        # Time manipulation for consent/audit expiry tests

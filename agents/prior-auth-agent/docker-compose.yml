@@ -1,0 +1,68 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: prior_auth
+      POSTGRES_USER: priorauth
+      POSTGRES_PASSWORD: pa_secret
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U priorauth -d prior_auth"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      PA_DATABASE_URL: postgresql+asyncpg://priorauth:pa_secret@postgres:5432/prior_auth
+      PA_REDIS_URL: redis://redis:6379/0
+      PA_ENVIRONMENT: docker
+      PA_DEBUG: "false"
+      PA_AWS_REGION: ${AWS_REGION:-us-east-1}
+      PA_AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      PA_AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      PA_BEDROCK_MODEL_ID: ${BEDROCK_MODEL_ID:-anthropic.claude-sonnet-4-20250514}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mcp-server:
+    build: ./mcp-server
+    ports:
+      - "3001:3001"
+    environment:
+      API_BASE_URL: http://api:8000
+      PORT: 3001
+      MCP_BEARER_TOKEN: ${MCP_BEARER_TOKEN:-dev-token}
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

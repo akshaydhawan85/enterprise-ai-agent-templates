@@ -1,0 +1,23 @@
+[project]
+name = "supply-chain-agent"
+version = "1.0.0"
+description = "AI-powered Supply Chain Control Tower with multi-agent coordination"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+python_files = "test_*.py"
+python_functions = "test_*"
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "integration: marks integration tests",
+]
+
+[tool.coverage.run]
+source = ["agent", "simulation", "integrations", "models", "events"]
+omit = ["tests/*"]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 70

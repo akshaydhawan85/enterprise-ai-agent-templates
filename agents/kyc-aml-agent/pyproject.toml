@@ -1,0 +1,19 @@
+[project]
+name = "kyc-aml-agent"
+version = "1.0.0"
+description = "Enterprise KYC/AML Compliance Agent — AI-powered customer screening, sanctions checking, PEP lookup, adverse media monitoring, and SAR generation"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_functions = ["test_*"]
+addopts = "-v --tb=short --strict-markers"
+markers = [
+    "integration: marks integration tests that run the full pipeline",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100

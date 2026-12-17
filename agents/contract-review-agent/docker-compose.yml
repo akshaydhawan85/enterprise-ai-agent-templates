@@ -1,0 +1,74 @@
+version: "3.9"
+
+services:
+  # PostgreSQL database
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: cra
+      POSTGRES_PASSWORD: cra
+      POSTGRES_DB: contract_review
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cra -d contract_review"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # Redis (caching / rate limiting)
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # FastAPI backend
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      CRA_DATABASE_URL: postgresql+asyncpg://cra:cra@db:5432/contract_review
+      CRA_REDIS_URL: redis://redis:6379/0
+      CRA_JWT_SECRET: docker-dev-secret-change-in-production
+      CRA_AWS_REGION: us-east-1
+      CRA_UPLOAD_DIR: /app/uploads
+      CRA_DEBUG: "true"
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # MCP server
+  mcp_server:
+    build: ./mcp_server
+    ports:
+      - "8001:8001"
+    environment:
+      BACKEND_URL: http://backend:8000/api/v1
+    depends_on:
+      - backend
+
+  # React UI (development)
+  ui:
+    build:
+      context: ./ui
+      dockerfile: Dockerfile
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
+  uploads:
