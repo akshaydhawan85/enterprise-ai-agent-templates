@@ -9,7 +9,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "backend"))
 
 from app.services.demand_decomposer import (
     decompose, extract_trend, extract_seasonal_indices, select_model_type,
-    compute_seasonality_strength, test_white_noise, _linear_trend,
+    compute_seasonality_strength, test_white_noise as white_noise_test,  # aliased so pytest does not collect it
+    _linear_trend,
     _moving_average, _trend_direction,
 )
 
@@ -113,7 +114,7 @@ class TestModelSelection:
 class TestResidualAnalysis:
     def test_white_noise_returns_dict(self, flat_demand):
         residuals = [x - 100 for x in flat_demand]
-        result = test_white_noise(residuals)
+        result = white_noise_test(residuals)
         assert "is_white_noise" in result
         assert "max_autocorrelation" in result
 
@@ -121,7 +122,7 @@ class TestResidualAnalysis:
         import random
         random.seed(42)
         residuals = [random.gauss(0, 1) for _ in range(100)]
-        result = test_white_noise(residuals)
+        result = white_noise_test(residuals)
         assert result["is_white_noise"] is True
 
 

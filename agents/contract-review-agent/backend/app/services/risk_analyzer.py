@@ -270,7 +270,9 @@ class RiskAnalyzer:
             anti_patterns = factor_config.get("anti_patterns", [])
             anti_matches = sum(1 for ap in anti_patterns if ap.lower() in text_lower)
 
-            match_strength = min(pattern_matches / max(len(patterns), 1), 1.0)
+            # Patterns are alternative phrasings of one risk, so a single hit is strong evidence;
+            # dividing by len(patterns) scored a plain "no limitation" clause as low risk.
+            match_strength = min(0.8 + 0.1 * (pattern_matches - 1), 1.0)
             if anti_matches > 0:
                 match_strength *= max(0.3, 1.0 - (anti_matches * 0.3))
 

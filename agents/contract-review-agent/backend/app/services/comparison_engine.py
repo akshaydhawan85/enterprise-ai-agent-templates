@@ -257,7 +257,7 @@ class ComparisonEngine:
         else:
             # Positive deviation = favorable, negative = unfavorable
             ratio = (favorable_count - unfavorable_count) / total_indicators
-            deviation_pct = round(ratio * -100, 1)  # negative means below market
+            deviation_pct = round(ratio * 100, 1)  # negative means below market
 
             if deviation_pct <= -settings.market_deviation_critical_pct:
                 assessment = "significantly_below_market"

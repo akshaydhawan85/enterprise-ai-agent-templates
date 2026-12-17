@@ -186,14 +186,16 @@ class ClauseExtractor:
     def _classify_section(self, section: dict[str, Any], contract_type: str) -> list[dict[str, Any]]:
         """Classify a section into one or more clause types using keyword matching and heuristics."""
         text_lower = section["text"].lower()
+        title_lower = (section.get("title") or "").lower()
         matched_clauses = []
         seen_types = set()
 
         for clause_type, info in CLAUSE_TAXONOMY.items():
             keywords = info["keywords"]
             match_count = sum(1 for kw in keywords if kw.lower() in text_lower)
+            title_match = any(kw.lower() in title_lower for kw in keywords)
 
-            if match_count == 0:
+            if match_count == 0 and not title_match:
                 continue
 
             confidence = min(0.5 + (match_count * 0.15), 0.99)
@@ -201,6 +203,10 @@ class ClauseExtractor:
             # Boost confidence for multi-keyword matches
             if match_count >= 3:
                 confidence = min(confidence + 0.1, 0.99)
+
+            # A section heading naming the clause is the strongest signal
+            if title_match:
+                confidence = min(confidence + 0.2, 0.99)
 
             if clause_type not in seen_types:
                 matched_clauses.append({
@@ -229,6 +235,7 @@ class ClauseExtractor:
                 "metadata": {"keyword_matches": 0, "contract_type": contract_type},
             })
 
+        matched_clauses.sort(key=lambda c: c["confidence"], reverse=True)
         return matched_clauses
 
     async def _link_nested_clauses(self, clauses: list[Clause]) -> None:

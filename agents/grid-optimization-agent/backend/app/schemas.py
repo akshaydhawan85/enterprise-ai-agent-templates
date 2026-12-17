@@ -350,12 +350,12 @@ class AgentResponse(BaseModel):
 
 class AuditLogOut(BaseModel):
     id: uuid.UUID
-    user_id: Optional[uuid.UUID]
+    user_id: Optional[uuid.UUID] = None
     action: str
     resource_type: str
-    resource_id: Optional[str]
-    detail: Optional[dict[str, Any]]
-    ip_address: Optional[str]
+    resource_id: Optional[str] = None
+    detail: Optional[dict[str, Any]] = None
+    ip_address: Optional[str] = None
     timestamp: datetime
 
     model_config = {"from_attributes": True}

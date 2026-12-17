@@ -1,4 +1,4 @@
-"""Tests for the filing deadline tracker (calendar/deadlines.py)."""
+"""Tests for the filing deadline tracker (filing_calendar/deadlines.py)."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 import pytest
 
-from calendar.deadlines import (
+from filing_calendar.deadlines import (
     ALERT_THRESHOLDS,
     FILING_DEADLINES,
     DeadlineTracker,
@@ -87,7 +87,7 @@ class TestGetUpcoming:
         for dl in result["deadlines"]:
             assert dl["alert_level"] in valid_levels
 
-    @patch("calendar.deadlines.date")
+    @patch("filing_calendar.deadlines.date")
     def test_urgent_alert_within_7_days(self, mock_date, tracker: DeadlineTracker):
         """When a deadline is 5 days away, alert should be urgent."""
         # We test the static method directly

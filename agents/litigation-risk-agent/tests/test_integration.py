@@ -224,7 +224,8 @@ class TestPrecedentIntegration:
         precedents = search_precedents(
             case_type="employment", claim_types=["Title_VII"],
         )
-        stats = compute_outcome_statistics(precedents)
+        assert precedents
+        stats = compute_outcome_statistics("employment", ["Title_VII"])
 
         # Use plaintiff win rate as liability probability
         plaintiff_rate = stats.get("plaintiff_win_rate", 0.5)
@@ -239,11 +240,8 @@ class TestPrecedentIntegration:
 
     def test_precedent_trends_are_available(self):
         """Trend analysis returns structured era-based data."""
-        precedents = search_precedents(
-            case_type="employment", claim_types=["Title_VII"],
-        )
-        trends = analyze_trends(precedents)
-        assert isinstance(trends, list)
+        trends = analyze_trends("employment", ["Title_VII"])
+        assert isinstance(trends["periods"], list)
 
 
 class TestMonteCarloIntegration:
@@ -303,8 +301,8 @@ class TestPortfolioIntegration:
         assert "employment" in summary["by_type"]
 
         concentration = compute_concentration_analysis(cases)
-        assert "hhi_by_type" in concentration
-        assert concentration["hhi_by_type"] > 0
+        assert concentration["dimension"] == "case_type"
+        assert concentration["herfindahl_index"] > 0
 
     def test_aggregate_reserves_across_portfolio(self):
         """Aggregate reserve should exceed simple sum due to correlation."""
@@ -392,7 +390,7 @@ class TestEndToEndCaseWorkflow:
 
         # Step 3: Precedent search
         precedents = search_precedents(case_type="antitrust", claim_types=["antitrust"])
-        stats = compute_outcome_statistics(precedents)
+        stats = compute_outcome_statistics("antitrust", ["antitrust"])
         assert "total_cases" in stats
 
         # Step 4: Settlement analysis

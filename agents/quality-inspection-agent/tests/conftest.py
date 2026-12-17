@@ -58,7 +58,9 @@ async def test_user(db_session: AsyncSession) -> User:
         role=UserRole.ADMIN,
     )
     db_session.add(user)
-    await db_session.flush()
+    # Commit, not flush: the app's request sessions must see this user, and closing one
+    # would otherwise roll the uncommitted insert back
+    await db_session.commit()
     return user
 
 
@@ -72,8 +74,10 @@ async def client(db_engine, test_user, auth_token) -> AsyncGenerator[AsyncClient
     session_factory = async_sessionmaker(db_engine, class_=AsyncSession, expire_on_commit=False)
 
     async def override_get_db():
+        # Commit like app.database.get_db, so data from one request is there for the next
         async with session_factory() as session:
             yield session
+            await session.commit()
 
     app.dependency_overrides[get_db] = override_get_db
 

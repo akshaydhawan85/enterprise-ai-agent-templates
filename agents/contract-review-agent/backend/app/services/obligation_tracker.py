@@ -34,15 +34,20 @@ DEADLINE_PATTERNS = [
     (r"(?:on or before|no later than)\s+((?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},?\s+\d{4})", "By {0}"),
 ]
 
+# A number as contracts write it: "30", "(30)" or "thirty (30)"; captures the digits.
+NUM = r"(?:[a-z]+\s+)?\(?(\d+)\)?"
+
 RENEWAL_PATTERNS = [
-    (r"(?:automatically|auto)[- ]?renew(?:s|ed|al)?\s+for\s+(?:successive|additional|renewal)\s+(?:period|term)s?\s+of\s+(\d+)\s+(year|month|day)", "Auto-renews for {0} {1} periods"),
-    (r"(?:initial|original)\s+term\s+of\s+(\d+)\s+(year|month|day)", "Initial term of {0} {1}s"),
-    (r"renew(?:s|ed|al)?\s+(?:unless|until)\s+(?:either\s+party|one\s+party)\s+provides?\s+(?:written\s+)?notice", "Renewal unless notice given"),
+    (rf"(?:automatically|auto)[- ]?renew(?:s|ed|al)?\s+for\s+(?:successive|additional|renewal)\s+(?:period|term)s?\s+of\s+{NUM}\s+(year|month|day)", "Auto-renews for {0} {1} periods"),
+    (rf"(?:automatically|auto)[- ]?renew(?:s|ed|al)?\s+for\s+(?:successive|additional|renewal)\s+{NUM}\s+(year|month|day)\s+(?:period|term)s?", "Auto-renews for {0} {1} periods"),
+    (rf"(?:initial|original)\s+term\s+of\s+{NUM}\s+(year|month|day)", "Initial term of {0} {1}s"),
+    (r"renew(?:s|ed|al)?\b[^.]{0,80}?\b(?:unless|until)\s+(?:either\s+party|one\s+party)\s+provides?\s+(?:written\s+)?notice", "Renewal unless notice given"),
 ]
 
 NOTICE_PATTERNS = [
-    (r"(\d+)\s+(?:calendar\s+|business\s+)?days?\s+(?:prior\s+)?(?:written\s+)?notice\s+(?:of|before|prior to)\s+(?:termination|non[- ]?renewal|cancellation)", "{0} days notice for termination/non-renewal"),
-    (r"(?:advance|prior)\s+(?:written\s+)?notice\s+of\s+(?:at least\s+)?(\d+)\s+(?:calendar\s+|business\s+)?days?", "{0} days advance notice"),
+    (rf"{NUM}\s+(?:calendar\s+|business\s+)?days?\s+(?:prior\s+)?(?:written\s+)?notice\s+(?:of|before|prior to)\s+(?:termination|non[- ]?renewal|cancellation)", "{0} days notice for termination/non-renewal"),
+    (rf"notice\s+(?:of\s+(?:termination|non[- ]?renewal|cancellation)\s+)?at\s+least\s+{NUM}\s+(?:calendar\s+|business\s+)?days?\s+(?:prior|before)", "{0} days notice for termination/non-renewal"),
+    (rf"(?:advance|prior)\s+(?:written\s+)?notice\s+of\s+(?:at least\s+)?{NUM}\s+(?:calendar\s+|business\s+)?days?", "{0} days advance notice"),
 ]
 
 SLA_PATTERNS = [

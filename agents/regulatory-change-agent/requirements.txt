@@ -25,6 +25,7 @@ python-multipart==0.0.20
 # Security
 python-jose[cryptography]==3.4.0
 passlib[bcrypt]==1.7.4
+bcrypt==4.0.1  # passlib 1.7.4 breaks with bcrypt 4.1+
 
 # Utilities
 orjson==3.10.18

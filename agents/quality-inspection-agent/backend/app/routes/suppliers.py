@@ -18,7 +18,7 @@ from ..services.audit_service import log_action
 router = APIRouter(prefix="/suppliers", tags=["Suppliers"])
 
 
-@router.post("/", response_model=SupplierOut, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=SupplierOut, status_code=status.HTTP_201_CREATED)
 async def create_supplier(
     data: SupplierCreate,
     user: Annotated[User, Depends(require_supplier_quality)],
@@ -36,7 +36,7 @@ async def create_supplier(
     return supplier
 
 
-@router.get("/", response_model=list[SupplierOut])
+@router.get("", response_model=list[SupplierOut])
 async def list_suppliers(
     user: Annotated[User, Depends(get_current_user)],
     db: Annotated[AsyncSession, Depends(get_db)],

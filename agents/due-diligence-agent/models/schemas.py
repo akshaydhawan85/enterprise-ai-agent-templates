@@ -174,7 +174,7 @@ class Chunk(Base):
     chunk_type: str = Column(String(50), nullable=False)  # semantic, fixed, table, header
     token_count: int = Column(Integer, nullable=False)
     embedding: list = Column(Vector(1024), nullable=True)  # Titan v2 = 1024 dims
-    metadata: dict = Column(JSONB, default=dict)
+    chunk_metadata: dict = Column("metadata", JSONB, default=dict)  # `metadata` is reserved by SQLAlchemy
     created_at: datetime = Column(DateTime(timezone=True), server_default=func.now())
 
     document = relationship("Document", back_populates="chunks")

@@ -16,10 +16,12 @@ cd "$(dirname "$0")/../agents/$agent" 2>/dev/null || { echo "no such agent: $age
 . .venv-test/bin/activate
 python -m pip install --quiet --upgrade pip
 
-for f in requirements.txt requirements-test.txt backend/requirements.txt; do
+# mcp_server first so the backend's pins win where they overlap.
+for f in mcp_server/requirements.txt requirements.txt requirements-test.txt backend/requirements.txt; do
   [ -f "$f" ] && python -m pip install --quiet -r "$f"
 done
 python -m pip install --quiet pytest pytest-asyncio   # no-op when already pinned by the agent
 
 # Agents with a backend/app package are imported as `app`; the rest import from their own root.
-PYTHONPATH="backend:.:$PYTHONPATH" python -m pytest tests -q
+# mcp_server/ is on the path because server.py runs from inside it and imports `handlers` directly.
+PYTHONPATH="backend:.:mcp_server:$PYTHONPATH" python -m pytest tests -q

@@ -57,7 +57,7 @@ class TestBATNA:
     def test_higher_probability_changes_batna(self):
         low_prob = calculate_batna(1_000_000, 0.3, 500_000, 24, is_defendant=True)
         high_prob = calculate_batna(1_000_000, 0.8, 500_000, 24, is_defendant=True)
-        assert high_prob > low_prob  # Defendant pays more when more likely to lose
+        assert high_prob < low_prob  # probability_of_winning is the defendant's own: exposure falls as it rises
 
     def test_discount_rate_reduces_value(self):
         no_discount = calculate_batna(1_000_000, 0.5, 0, 24, discount_rate=0.0, is_defendant=True)

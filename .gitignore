@@ -11,3 +11,5 @@ dist/
 .venv-test/
 .pytest_cache/
 test-logs/
+*.db
+.coverage

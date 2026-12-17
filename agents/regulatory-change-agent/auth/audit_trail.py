@@ -37,6 +37,11 @@ def _compute_hash(
     previous_hash: str | None,
 ) -> str:
     """Compute SHA-256 hash for an audit entry, chaining from the previous hash."""
+    # Hash the UTC form: the database may hand the timestamp back naive (SQLite) or in its
+    # session time zone (PostgreSQL), and either would change isoformat() and the hash.
+    if timestamp.tzinfo is None:
+        timestamp = timestamp.replace(tzinfo=timezone.utc)
+    timestamp = timestamp.astimezone(timezone.utc)
     payload = json.dumps(
         {
             "entity_type": entity_type,

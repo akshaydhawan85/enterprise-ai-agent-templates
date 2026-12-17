@@ -77,7 +77,7 @@ class EmbeddingService:
                 chunk_type=chunk_data.chunk_type,
                 token_count=chunk_data.token_count,
                 embedding=embedding,
-                metadata=chunk_data.metadata,
+                chunk_metadata=chunk_data.metadata,
             )
             self.db.add(db_chunk)
             stored_chunks.append(db_chunk)

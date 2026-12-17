@@ -17,7 +17,7 @@ from ..services.audit_service import get_audit_trail, get_entity_history, get_us
 router = APIRouter(prefix="/audit", tags=["Audit"])
 
 
-@router.get("/", response_model=list[AuditLogOut])
+@router.get("", response_model=list[AuditLogOut])
 async def list_audit_logs(
     user: Annotated[User, Depends(require_quality_manager)],
     db: Annotated[AsyncSession, Depends(get_db)],

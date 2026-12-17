@@ -18,7 +18,7 @@ from sqlalchemy.orm import selectinload
 
 from agent.orchestrator import AgentOrchestrator
 from approval.four_eyes import FourEyesApproval, FourEyesError
-from calendar.deadlines import DeadlineTracker
+from filing_calendar.deadlines import DeadlineTracker
 from config import Settings, get_settings
 from evidence.chain import EvidenceChain
 from integrations.document_store import DocumentStore, DocumentStoreError

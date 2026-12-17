@@ -27,7 +27,7 @@ def _generate_inspection_number() -> str:
     return f"INS-{datetime.utcnow().strftime('%Y%m%d')}-{uuid4().hex[:6].upper()}"
 
 
-@router.post("/", response_model=InspectionOut, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=InspectionOut, status_code=status.HTTP_201_CREATED)
 async def create_inspection(
     data: InspectionCreate,
     user: Annotated[User, Depends(require_inspector)],
@@ -52,7 +52,7 @@ async def create_inspection(
     return inspection
 
 
-@router.get("/", response_model=list[InspectionOut])
+@router.get("", response_model=list[InspectionOut])
 async def list_inspections(
     user: Annotated[User, Depends(get_current_user)],
     db: Annotated[AsyncSession, Depends(get_db)],

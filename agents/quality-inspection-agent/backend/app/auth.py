@@ -1,6 +1,5 @@
 """JWT authentication and role-based access control."""
 
-from __future__ import annotations
 
 from datetime import datetime, timedelta
 from typing import Annotated

@@ -13,8 +13,9 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any, Optional
 
-from sqlalchemy import func, select
+from sqlalchemy import exists, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import aliased
 
 from app.models import AuditEntry
 
@@ -65,13 +66,45 @@ class AuditService:
         return entry
 
     async def _get_last_hash(self, contract_id: Optional[uuid.UUID] = None) -> Optional[str]:
-        """Get the hash of the most recent audit entry in the chain."""
-        query = select(AuditEntry.entry_hash).order_by(AuditEntry.created_at.desc()).limit(1)
+        """Get the hash of the most recent audit entry in the chain.
+
+        The tip is the entry no other entry points back to. created_at alone can't tell:
+        PostgreSQL's now() is fixed per transaction, so entries written together share it.
+        """
+        successor = aliased(AuditEntry)
+        query = (
+            select(AuditEntry.entry_hash)
+            .where(~exists().where(successor.previous_hash == AuditEntry.entry_hash))
+            .order_by(AuditEntry.created_at.desc())
+            .limit(1)
+        )
         if contract_id:
             query = query.where(AuditEntry.contract_id == contract_id)
         result = await self.db.execute(query)
         row = result.scalar_one_or_none()
         return row
+
+    async def _load_chain(self, contract_id: Optional[uuid.UUID]) -> list[AuditEntry]:
+        """Load entries in chain order by following previous_hash links.
+
+        Falls back to created_at order when the links don't form one unbroken chain, so the
+        callers' checks still see and report the break.
+        """
+        query = select(AuditEntry).order_by(AuditEntry.created_at.asc())
+        if contract_id:
+            query = query.where(AuditEntry.contract_id == contract_id)
+        result = await self.db.execute(query)
+        entries = list(result.scalars().all())
+
+        hashes = {e.entry_hash for e in entries}
+        heads = [e for e in entries if e.previous_hash not in hashes]
+        if len(heads) != 1:
+            return entries
+        by_previous = {e.previous_hash: e for e in entries}
+        ordered = heads
+        while len(ordered) < len(entries) and (nxt := by_previous.get(ordered[-1].entry_hash)):
+            ordered.append(nxt)
+        return ordered if len(ordered) == len(entries) else entries
 
     @staticmethod
     def _compute_hash(
@@ -101,12 +134,7 @@ class AuditService:
 
     async def validate_chain(self, contract_id: Optional[uuid.UUID] = None) -> bool:
         """Validate the integrity of the audit hash chain."""
-        query = select(AuditEntry).order_by(AuditEntry.created_at.asc())
-        if contract_id:
-            query = query.where(AuditEntry.contract_id == contract_id)
-
-        result = await self.db.execute(query)
-        entries = result.scalars().all()
+        entries = await self._load_chain(contract_id)
 
         if not entries:
             return True
@@ -135,12 +163,7 @@ class AuditService:
 
     async def find_broken_links(self, contract_id: Optional[uuid.UUID] = None) -> list[dict]:
         """Find specific broken links in the audit chain."""
-        query = select(AuditEntry).order_by(AuditEntry.created_at.asc())
-        if contract_id:
-            query = query.where(AuditEntry.contract_id == contract_id)
-
-        result = await self.db.execute(query)
-        entries = result.scalars().all()
+        entries = await self._load_chain(contract_id)
 
         broken = []
         for i, entry in enumerate(entries):

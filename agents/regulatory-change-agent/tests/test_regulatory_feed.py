@@ -127,7 +127,7 @@ class TestSearchSecEdgar:
         )
         await search_sec_edgar("test")
         request = respx.calls[0].request
-        assert "User-Agent" in dict(request.headers)
+        assert "User-Agent" in request.headers  # httpx headers match case-insensitively; dict() lowercases them
 
     @respx.mock
     async def test_pagination_params(self):

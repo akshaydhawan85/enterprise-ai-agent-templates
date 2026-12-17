@@ -71,7 +71,7 @@ async def client(test_engine, test_session_factory, mock_boto3_client, mock_redi
     main_module._four_eyes = FourEyesApproval()
 
     # Mock deadline tracker
-    from calendar.deadlines import DeadlineTracker
+    from filing_calendar.deadlines import DeadlineTracker
 
     main_module._deadline_tracker = DeadlineTracker()
 

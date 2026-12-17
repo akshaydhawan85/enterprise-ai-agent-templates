@@ -41,7 +41,7 @@ class MinHash:
         """Add a token (shingle) to the MinHash."""
         h = self._murmurhash(token)
         for i in range(self.num_perm):
-            val = (self._hash_a[i] * h + self._hash_b[i]) % self._mersenne_prime
+            val = ((self._hash_a[i] * h + self._hash_b[i]) % self._mersenne_prime) & self._max_hash
             if val < self.hashvalues[i]:
                 self.hashvalues[i] = val
 

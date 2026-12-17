@@ -17,9 +17,10 @@ from sqlalchemy import (
     JSON,
     String,
     Text,
+    Uuid,
     func,
 )
-from sqlalchemy.dialects.postgresql import JSONB, UUID
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -116,7 +117,7 @@ class UserRole(str, enum.Enum):
 class User(Base):
     __tablename__ = "users"
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     email: Mapped[str] = mapped_column(String(320), unique=True, nullable=False, index=True)
     hashed_password: Mapped[str] = mapped_column(String(256), nullable=False)
     full_name: Mapped[str] = mapped_column(String(256), nullable=False)
@@ -134,7 +135,7 @@ class Contract(Base):
         Index("ix_contracts_type_status", "contract_type", "status"),
     )
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     filename: Mapped[str] = mapped_column(String(512), nullable=False)
     original_text: Mapped[str] = mapped_column(Text, nullable=False)
     contract_type: Mapped[ContractType] = mapped_column(SAEnum(ContractType), nullable=False, default=ContractType.OTHER)
@@ -147,7 +148,7 @@ class Contract(Base):
     page_count: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
     metadata_json: Mapped[Optional[dict]] = mapped_column(JSONType, nullable=True)
 
-    uploaded_by: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=False)
+    uploaded_by: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("users.id"), nullable=False)
     uploaded_by_user: Mapped["User"] = relationship(back_populates="contracts")
 
     aggregate_risk: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
@@ -170,8 +171,8 @@ class Clause(Base):
         Index("ix_clauses_category_type", "category", "clause_type"),
     )
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    contract_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("contracts.id"), nullable=False)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    contract_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("contracts.id"), nullable=False)
     clause_type: Mapped[str] = mapped_column(String(128), nullable=False)
     category: Mapped[ClauseCategory] = mapped_column(SAEnum(ClauseCategory), nullable=False)
     title: Mapped[str] = mapped_column(String(512), nullable=False)
@@ -179,7 +180,7 @@ class Clause(Base):
     section_number: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
     start_offset: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     end_offset: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
-    parent_clause_id: Mapped[Optional[uuid.UUID]] = mapped_column(UUID(as_uuid=True), ForeignKey("clauses.id"), nullable=True)
+    parent_clause_id: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid, ForeignKey("clauses.id"), nullable=True)
     confidence: Mapped[float] = mapped_column(Float, nullable=False, default=0.9)
     metadata_json: Mapped[Optional[dict]] = mapped_column(JSONType, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
@@ -194,9 +195,9 @@ class Clause(Base):
 class Risk(Base):
     __tablename__ = "risks"
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    contract_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("contracts.id"), nullable=False)
-    clause_id: Mapped[Optional[uuid.UUID]] = mapped_column(UUID(as_uuid=True), ForeignKey("clauses.id"), nullable=True)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    contract_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("contracts.id"), nullable=False)
+    clause_id: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid, ForeignKey("clauses.id"), nullable=True)
     risk_level: Mapped[RiskLevel] = mapped_column(SAEnum(RiskLevel), nullable=False)
     score: Mapped[float] = mapped_column(Float, nullable=False)
     factor: Mapped[str] = mapped_column(String(256), nullable=False)
@@ -213,8 +214,8 @@ class Risk(Base):
 class Obligation(Base):
     __tablename__ = "obligations"
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    contract_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("contracts.id"), nullable=False)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    contract_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("contracts.id"), nullable=False)
     obligation_type: Mapped[ObligationType] = mapped_column(SAEnum(ObligationType), nullable=False)
     description: Mapped[str] = mapped_column(Text, nullable=False)
     responsible_party: Mapped[str] = mapped_column(String(256), nullable=False)
@@ -240,7 +241,7 @@ class PlaybookRule(Base):
         Index("ix_playbook_rules_clause_contract", "clause_type", "contract_type"),
     )
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     clause_type: Mapped[str] = mapped_column(String(128), nullable=False)
     contract_type: Mapped[Optional[ContractType]] = mapped_column(SAEnum(ContractType), nullable=True)
     category: Mapped[ClauseCategory] = mapped_column(SAEnum(ClauseCategory), nullable=False)
@@ -253,7 +254,7 @@ class PlaybookRule(Base):
     template_language: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     fallback_language: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
-    created_by: Mapped[Optional[uuid.UUID]] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=True)
+    created_by: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid, ForeignKey("users.id"), nullable=True)
     metadata_json: Mapped[Optional[dict]] = mapped_column(JSONType, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
@@ -262,9 +263,9 @@ class PlaybookRule(Base):
 class Redline(Base):
     __tablename__ = "redlines"
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    contract_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("contracts.id"), nullable=False)
-    clause_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("clauses.id"), nullable=False)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    contract_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("contracts.id"), nullable=False)
+    clause_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("clauses.id"), nullable=False)
     original_text: Mapped[str] = mapped_column(Text, nullable=False)
     suggested_text: Mapped[str] = mapped_column(Text, nullable=False)
     option_level: Mapped[str] = mapped_column(String(50), nullable=False, default="preferred")
@@ -273,7 +274,7 @@ class Redline(Base):
     insertions: Mapped[Optional[list]] = mapped_column(JSONType, nullable=True)
     deletions: Mapped[Optional[list]] = mapped_column(JSONType, nullable=True)
     is_accepted: Mapped[Optional[bool]] = mapped_column(Boolean, nullable=True)
-    accepted_by: Mapped[Optional[uuid.UUID]] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=True)
+    accepted_by: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid, ForeignKey("users.id"), nullable=True)
     metadata_json: Mapped[Optional[dict]] = mapped_column(JSONType, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
@@ -284,9 +285,9 @@ class Redline(Base):
 class Review(Base):
     __tablename__ = "reviews"
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    contract_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("contracts.id"), nullable=False)
-    reviewer_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=False)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    contract_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("contracts.id"), nullable=False)
+    reviewer_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("users.id"), nullable=False)
     status: Mapped[str] = mapped_column(String(50), nullable=False, default="in_progress")
     summary: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     overall_risk_level: Mapped[Optional[RiskLevel]] = mapped_column(SAEnum(RiskLevel), nullable=True)
@@ -307,9 +308,9 @@ class Review(Base):
 class AuditEntry(Base):
     __tablename__ = "audit_entries"
 
-    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    contract_id: Mapped[Optional[uuid.UUID]] = mapped_column(UUID(as_uuid=True), ForeignKey("contracts.id"), nullable=True)
-    user_id: Mapped[Optional[uuid.UUID]] = mapped_column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=True)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    contract_id: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid, ForeignKey("contracts.id"), nullable=True)
+    user_id: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid, ForeignKey("users.id"), nullable=True)
     action: Mapped[str] = mapped_column(String(128), nullable=False)
     entity_type: Mapped[str] = mapped_column(String(64), nullable=False)
     entity_id: Mapped[str] = mapped_column(String(64), nullable=False)

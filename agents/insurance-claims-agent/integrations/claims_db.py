@@ -89,7 +89,7 @@ class ClaimORM(Base):
     total_paid = Column(Numeric(14, 2), default=0.00)
     authority_level = Column(String(20), default="auto")
     state = Column(String(2))
-    metadata = Column(JSONB, default={})
+    claim_metadata = Column("metadata", JSONB, default={})  # `metadata` is reserved by SQLAlchemy
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 

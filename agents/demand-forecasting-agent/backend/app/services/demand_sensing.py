@@ -40,6 +40,12 @@ def _std(xs: list[float]) -> float:
     return math.sqrt(sum((x - m) ** 2 for x in xs) / (len(xs) - 1))
 
 
+def _std_floor(std: float, level: float) -> float:
+    """Keep a z-score finite when history is perfectly flat: use 1% of the level as the spread,
+    so any real departure from a flat series still stands out."""
+    return std if std > 0 else max(abs(level) * 0.01, 1e-9)
+
+
 # ── CUSUM (Cumulative Sum Control Chart) ─────────────────────────────────
 
 def cusum(
@@ -98,13 +104,14 @@ def detect_regime_change(
 
     best_score = 0.0
     best_split = -1
-    pooled_std = _std(data) if _std(data) > 0 else 1.0
 
     for split in range(min_segment, n - min_segment):
         left = data[:split]
         right = data[split:]
         diff = abs(_mean(left) - _mean(right))
-        score = diff / pooled_std
+        # Spread within the segments; the whole series' std would include the shift itself
+        pooled_std = math.sqrt((_std(left) ** 2 + _std(right) ** 2) / 2)
+        score = diff / _std_floor(pooled_std, _mean(data))
 
         if score > best_score:
             best_score = score
@@ -142,9 +149,7 @@ def detect_outliers(
     for i in range(window, len(data)):
         segment = data[i - window: i]
         seg_mean = _mean(segment)
-        seg_std = _std(segment)
-        if seg_std == 0:
-            continue
+        seg_std = _std_floor(_std(segment), seg_mean)
 
         z = abs(data[i] - seg_mean) / seg_std
         if z > threshold:

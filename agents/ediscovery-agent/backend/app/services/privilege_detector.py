@@ -206,8 +206,7 @@ class PrivilegeDetector:
     ) -> list[dict[str, Any]]:
         """Check if attorneys are involved in the communication."""
         indicators = []
-        if not metadata:
-            return indicators
+        metadata = metadata or {}  # no sender/recipients still leaves the text to check
 
         all_participants = []
         for field_name in ("from", "to", "cc", "bcc"):

@@ -58,7 +58,9 @@ async def test_user(db_session):
         department="Procurement",
     )
     db_session.add(user)
-    await db_session.flush()
+    # Commit, not flush: the app's request sessions must see this user, and closing one
+    # would otherwise roll the uncommitted insert back
+    await db_session.commit()
     return user
 
 

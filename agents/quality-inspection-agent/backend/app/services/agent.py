@@ -12,11 +12,11 @@ import uuid
 from typing import Any, Optional
 
 import boto3
-from botocore.exceptions import ClientError
+from botocore.exceptions import BotoCoreError, ClientError
 
 from ..config import get_settings
 from ..tools.tool_registry import TOOL_DEFINITIONS, execute_tool
-from ..model_gateway import create_client
+from ..model_gateway import LLMError, create_client
 
 logger = logging.getLogger(__name__)
 settings = get_settings()
@@ -133,7 +133,7 @@ async def chat(
                 toolConfig=_build_tool_config(),
                 inferenceConfig={"maxTokens": settings.bedrock_max_tokens, "temperature": 0.1},
             )
-        except ClientError as e:
+        except (ClientError, BotoCoreError, LLMError) as e:  # Bedrock API, AWS credentials/network, other gateway providers
             logger.error("Bedrock Converse error: %s", e)
             return _fallback_response(message, conversation_id, context)
 

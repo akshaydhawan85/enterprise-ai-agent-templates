@@ -42,7 +42,7 @@ class MemberInfo:
 class HouseholdResult:
     """Result of household composition analysis for one program."""
     program: ProgramType
-    household_size: int
+    household_size: int = 0  # filled in once members are sorted
     included_members: list[MemberInfo] = field(default_factory=list)
     excluded_members: list[MemberInfo] = field(default_factory=list)
     exclusion_reasons: dict[str, str] = field(default_factory=dict)

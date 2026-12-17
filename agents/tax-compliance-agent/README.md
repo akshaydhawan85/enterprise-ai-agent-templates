@@ -57,7 +57,7 @@ AI-powered tax compliance research, document gathering, return preparation suppo
 | XBRL generation | `xbrl/` | US GAAP XBRL and UK iXBRL (CT600) output |
 | Four-eyes approval | `approval/four_eyes.py` | State machine with materiality-based reviewer routing |
 | Evidence chain | `evidence/chain.py` | Cryptographic integrity verification of evidence documents |
-| Filing calendar | `calendar/deadlines.py` | Deadline tracking with extension options and alert status |
+| Filing calendar | `filing_calendar/deadlines.py` | Deadline tracking with extension options and alert status |
 | Workpaper generation | `evidence/workpaper.py` | Structured workpapers (Purpose, Facts, Analysis, Conclusion, Citations) |
 
 ---
@@ -105,7 +105,7 @@ tax-compliance-agent/
   evidence/
     chain.py                       # Cryptographic evidence chain verification
     workpaper.py                   # Structured workpaper generator
-  calendar/
+  filing_calendar/
     deadlines.py                   # Filing deadline tracker with extension options
   integrations/
     document_store.py              # S3-backed evidence document storage

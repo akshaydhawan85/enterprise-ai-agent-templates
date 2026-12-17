@@ -4,20 +4,22 @@ from __future__ import annotations
 
 import enum
 import uuid
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Any, AsyncGenerator, Sequence
 
 from sqlalchemy import (
     DateTime,
     Enum,
     ForeignKey,
+    JSON,
     Integer,
     String,
     Text,
+    Uuid,
     func,
     select,
 )
-from sqlalchemy.dialects.postgresql import JSONB, UUID as PG_UUID
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.asyncio import (
     AsyncSession,
     async_sessionmaker,
@@ -27,16 +29,21 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 from config import settings
 
+# JSONB on PostgreSQL (what production uses); plain JSON elsewhere so the tests can run on SQLite.
+JSONType = JSON().with_variant(JSONB(), "postgresql")
+
 # ---------------------------------------------------------------------------
 # Engine & session
 # ---------------------------------------------------------------------------
 
+# SQLite (used by the tests) runs without a connection pool and rejects the pool sizing options.
+_pool_options = {} if settings.DATABASE_URL.startswith("sqlite") else {"pool_size": 10, "max_overflow": 20}
+
 engine = create_async_engine(
     settings.DATABASE_URL,
     echo=(settings.LOG_LEVEL == "DEBUG"),
-    pool_size=10,
-    max_overflow=20,
     pool_pre_ping=True,
+    **_pool_options,
 )
 
 async_session_factory = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
@@ -91,14 +98,14 @@ class Base(DeclarativeBase):
 class Regulation(Base):
     __tablename__ = "regulations"
 
-    id: Mapped[uuid.UUID] = mapped_column(PG_UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     authority: Mapped[str] = mapped_column(String(20), nullable=False, index=True)
     jurisdiction: Mapped[str] = mapped_column(String(10), nullable=False, index=True)
     title: Mapped[str] = mapped_column(String(500), nullable=False)
     summary: Mapped[str | None] = mapped_column(Text, nullable=True)
     effective_date: Mapped[date | None] = mapped_column(nullable=True)
     full_text_url: Mapped[str | None] = mapped_column(String(2048), nullable=True)
-    sections: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    sections: Mapped[dict[str, Any] | None] = mapped_column(JSONType, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
@@ -109,13 +116,13 @@ class Regulation(Base):
 class Assessment(Base):
     __tablename__ = "assessments"
 
-    id: Mapped[uuid.UUID] = mapped_column(PG_UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     regulation_id: Mapped[uuid.UUID] = mapped_column(
-        PG_UUID(as_uuid=True), ForeignKey("regulations.id"), nullable=False, index=True
+        Uuid, ForeignKey("regulations.id"), nullable=False, index=True
     )
     business_area: Mapped[str] = mapped_column(String(200), nullable=False)
     impact_score: Mapped[int] = mapped_column(Integer, nullable=False)
-    reasoning_chain: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    reasoning_chain: Mapped[dict[str, Any] | None] = mapped_column(JSONType, nullable=True)
     status: Mapped[AssessmentStatusEnum] = mapped_column(
         Enum(AssessmentStatusEnum, name="assessment_status", create_constraint=True),
         default=AssessmentStatusEnum.DRAFT,
@@ -137,9 +144,9 @@ class Assessment(Base):
 class ActionItem(Base):
     __tablename__ = "action_items"
 
-    id: Mapped[uuid.UUID] = mapped_column(PG_UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     assessment_id: Mapped[uuid.UUID] = mapped_column(
-        PG_UUID(as_uuid=True), ForeignKey("assessments.id"), nullable=False, index=True
+        Uuid, ForeignKey("assessments.id"), nullable=False, index=True
     )
     description: Mapped[str] = mapped_column(Text, nullable=False)
     owner: Mapped[str] = mapped_column(String(100), nullable=False)
@@ -163,9 +170,9 @@ class ActionItem(Base):
 class AuditEntry(Base):
     __tablename__ = "audit_entries"
 
-    id: Mapped[uuid.UUID] = mapped_column(PG_UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     entity_type: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
-    entity_id: Mapped[uuid.UUID] = mapped_column(PG_UUID(as_uuid=True), nullable=False, index=True)
+    entity_id: Mapped[uuid.UUID] = mapped_column(Uuid, nullable=False, index=True)
     action: Mapped[str] = mapped_column(String(50), nullable=False)
     actor: Mapped[str] = mapped_column(String(100), nullable=False)
     timestamp: Mapped[datetime] = mapped_column(
@@ -173,7 +180,7 @@ class AuditEntry(Base):
     )
     previous_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
     current_hash: Mapped[str] = mapped_column(String(64), nullable=False)
-    details: Mapped[dict[str, Any] | None] = mapped_column(JSONB, nullable=True)
+    details: Mapped[dict[str, Any] | None] = mapped_column(JSONType, nullable=True)
 
 
 # ---------------------------------------------------------------------------
@@ -324,7 +331,7 @@ async def get_regulatory_timeline(session: AsyncSession, days_ahead: int = 180) 
         .where(
             Regulation.effective_date.isnot(None),
             Regulation.effective_date >= today,
-            Regulation.effective_date <= func.current_date() + days_ahead,
+            Regulation.effective_date <= today + timedelta(days=days_ahead),
         )
         .order_by(Regulation.effective_date.asc())
     )

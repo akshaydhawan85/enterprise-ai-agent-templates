@@ -59,8 +59,10 @@ class TestBottomUp:
         assert electronics["children"][0]["forecast"] == 2000  # SKU-A
 
     def test_bottom_up_parent_adjusted(self, hierarchy_data):
-        result = _bottom_up(hierarchy_data)
-        assert result["forecast"] != hierarchy_data["forecast"]  # was 10000, now 10000 != leaf_sum
+        # The fixture's top-level forecast already equals the leaf sum, so start it off-target
+        data = {**hierarchy_data, "forecast": 9000}
+        result = _bottom_up(data)
+        assert abs(result["forecast"] - 10000) < 0.1
 
 
 class TestMiddleOut:

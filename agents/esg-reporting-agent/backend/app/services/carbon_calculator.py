@@ -252,8 +252,9 @@ class CarbonCalculator:
             refrigerant: Refrigerant type (e.g., R-410A, R-134a).
             quantity_kg: Mass of refrigerant leaked in kilograms.
         """
+        # Case-insensitive: the table has mixed-case keys such as "R-134a"
         refrigerant_upper = refrigerant.upper().replace(" ", "")
-        gwp = GWP_100.get(refrigerant_upper)
+        gwp = next((v for k, v in GWP_100.items() if k.upper() == refrigerant_upper), None)
         if gwp is None:
             raise ValueError(f"Unknown refrigerant: {refrigerant}. Valid: {list(GWP_100.keys())}")
 

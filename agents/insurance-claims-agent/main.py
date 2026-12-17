@@ -123,7 +123,7 @@ async def create_claim(
         "claimant_phone": body.claimant_phone,
         "claimant_email": body.claimant_email,
         "state": policy.state,
-        "metadata": body.metadata,
+        "claim_metadata": body.metadata,
     })
 
     # Audit

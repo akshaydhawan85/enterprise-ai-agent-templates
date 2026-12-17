@@ -23,7 +23,7 @@ def _generate_capa_number() -> str:
     return f"CAPA-{datetime.utcnow().strftime('%Y%m%d')}-{uuid4().hex[:6].upper()}"
 
 
-@router.post("/", response_model=CAPAOut, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=CAPAOut, status_code=status.HTTP_201_CREATED)
 async def create_capa(
     data: CAPACreate,
     user: Annotated[User, Depends(require_quality_manager)],
@@ -44,7 +44,7 @@ async def create_capa(
     return capa
 
 
-@router.get("/", response_model=list[CAPAOut])
+@router.get("", response_model=list[CAPAOut])
 async def list_capas(
     user: Annotated[User, Depends(get_current_user)],
     db: Annotated[AsyncSession, Depends(get_db)],

@@ -20,6 +20,7 @@ from sqlalchemy import (
     func,
 )
 from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy import orm
 from sqlalchemy.orm import DeclarativeBase, relationship
 
 
@@ -216,8 +217,9 @@ class HouseholdMember(Base):
     is_live_in_aide: bool = Column(Boolean, default=False)
     created_at: datetime = Column(DateTime(timezone=True), server_default=func.now())
 
-    applicant = relationship("Applicant", back_populates="household_members")
-    income_records = relationship("MemberIncomeRecord", back_populates="member", cascade="all, delete-orphan")
+    # orm.relationship: the `relationship` column above hides the bare name inside this class
+    applicant = orm.relationship("Applicant", back_populates="household_members")
+    income_records = orm.relationship("MemberIncomeRecord", back_populates="member", cascade="all, delete-orphan")
 
 
 class IncomeRecord(Base):

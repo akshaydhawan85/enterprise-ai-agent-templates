@@ -10,7 +10,7 @@ from typing import Any
 from rules.engine import TaxRulesEngine
 from rules.transfer_pricing import TransferPricingEngine
 from rules.treaty_network import TreatyNetwork
-from calendar.deadlines import DeadlineTracker
+from filing_calendar.deadlines import DeadlineTracker
 from evidence.workpaper import WorkpaperGenerator
 
 logger = logging.getLogger(__name__)

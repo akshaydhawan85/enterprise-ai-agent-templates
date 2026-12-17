@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.services.document_processor import DocumentProcessor
+from app.services.document_processor import DocumentProcessor, MinHash
 
 SPEC = {
     "name": "find_similar",
@@ -51,7 +51,7 @@ async def find_similar(
         if not cand_text:
             continue
         cand_mh = processor.compute_minhash(cand_text)
-        similarity = processor.MinHash.jaccard(source_mh, cand_mh)
+        similarity = MinHash.jaccard(source_mh, cand_mh)
         is_near_dup = similarity >= threshold
         results.append({
             "id": candidate.get("id", ""),

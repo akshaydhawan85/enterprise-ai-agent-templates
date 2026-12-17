@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+from typing import Annotated
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from .auth import create_access_token, hash_password, verify_password
 from .config import get_settings
@@ -63,37 +65,35 @@ async def health():
 
 # ---------- Auth ----------
 
+# Depends(get_db), not `async for db in get_db()`: returning from inside that loop
+# abandoned the generator before its commit, so registrations were never saved.
 @app.post("/api/auth/register", response_model=UserOut, status_code=201)
-async def register(data: UserCreate):
-    async for db in get_db():
-        existing = await db.execute(select(User).where(User.username == data.username))
-        if existing.scalar_one_or_none():
-            from fastapi import HTTPException
-            raise HTTPException(status_code=409, detail="Username already exists")
+async def register(data: UserCreate, db: Annotated[AsyncSession, Depends(get_db)]):
+    existing = await db.execute(select(User).where(User.username == data.username))
+    if existing.scalar_one_or_none():
+        raise HTTPException(status_code=409, detail="Username already exists")
 
-        user = User(
-            username=data.username,
-            email=data.email,
-            hashed_password=hash_password(data.password),
-            full_name=data.full_name,
-            role=data.role,
-        )
-        db.add(user)
-        await db.flush()
-        return user
+    user = User(
+        username=data.username,
+        email=data.email,
+        hashed_password=hash_password(data.password),
+        full_name=data.full_name,
+        role=data.role,
+    )
+    db.add(user)
+    await db.flush()
+    return user
 
 
 @app.post("/api/auth/login", response_model=TokenResponse)
-async def login(data: TokenRequest):
-    async for db in get_db():
-        result = await db.execute(select(User).where(User.username == data.username))
-        user = result.scalar_one_or_none()
-        if not user or not verify_password(data.password, user.hashed_password):
-            from fastapi import HTTPException
-            raise HTTPException(status_code=401, detail="Invalid credentials")
+async def login(data: TokenRequest, db: Annotated[AsyncSession, Depends(get_db)]):
+    result = await db.execute(select(User).where(User.username == data.username))
+    user = result.scalar_one_or_none()
+    if not user or not verify_password(data.password, user.hashed_password):
+        raise HTTPException(status_code=401, detail="Invalid credentials")
 
-        token = create_access_token({"sub": user.id, "role": user.role.value})
-        return TokenResponse(access_token=token)
+    token = create_access_token({"sub": user.id, "role": user.role.value})
+    return TokenResponse(access_token=token)
 
 
 # ---------- Agent ----------
