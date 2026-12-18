@@ -5,7 +5,7 @@ Small, readable starting points. Each is self-contained (copy a folder and it wo
 | Template | Purpose | Key ideas | Tests |
 |---|---|---|---|
 | [`a2a-agent`](a2a-agent) | A minimal agent others can call over A2A 0.3 (JSON-RPC) | Agent card at `/.well-known/agent-card.json`, `message/send`, `tasks/get`, `tasks/cancel`, tools-as-skills registry, Dockerfile, tracing hook | 12 |
-| [`mcp-server`](mcp-server) | Expose tools over the Model Context Protocol | JSON-RPC 2.0 (`initialize`, `tools/list`, `tools/call`), bearer-token auth that fails closed, health check | 5 |
+| [`mcp-server`](mcp-server) | Expose tools over the Model Context Protocol | MCP 2025-11-25 over HTTP, per-user JWT (RS256/JWKS or HS256 for local use), a scope per tool, tools hidden without scope, 403 `insufficient_scope`, audit line per call, fails closed | 14 |
 | [`rag-service`](rag-service) | Retrieval-augmented generation with citations | Chunking with overlap, pluggable embedder/store/LLM/captioner, text + image (caption) ingestion, "not enough information" threshold | 5 |
 | [`repo-assistant`](repo-assistant) | Ask questions about a codebase | Repo indexer that skips secrets and vendored code, BM25-style identifier search, `path:start-end` citations | 4 |
 | [`llm-adapters`](llm-adapters) | One interface over model providers | Anthropic + OpenAI-compatible adapters, env-only keys, retries, call budget, injectable transport | 5 |

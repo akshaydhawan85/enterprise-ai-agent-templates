@@ -74,7 +74,7 @@ Two scripts keep this honest: `scripts/check_gateway_copies.py` verifies that ev
 | Template | Purpose |
 |---|---|
 | [`a2a-agent`](templates/a2a-agent) | A minimal agent others can call over A2A 0.3: agent card, `message/send`, `tasks/get`, `tasks/cancel`, tools-as-skills registry, Dockerfile, tracing hook |
-| [`mcp-server`](templates/mcp-server) | A Model Context Protocol tool server (JSON-RPC 2.0) with bearer-token auth that fails closed and a health check |
+| [`mcp-server`](templates/mcp-server) | A Model Context Protocol tool server that acts for a user: per-user JWT (issuer, audience, expiry; RS256 via JWKS), a scope per tool, `insufficient_scope` challenges, audit line per call, fails closed |
 | [`rag-service`](templates/rag-service) | Retrieval-augmented generation: chunking, pluggable embedder/store/LLM, text and image ingestion, citations, and "I don't have enough information" |
 | [`repo-assistant`](templates/repo-assistant) | Ask questions about a codebase and get `path:start-end` citations; skips secrets and vendored code |
 | [`llm-adapters`](templates/llm-adapters) | One `callable(prompt) -> str` interface for Anthropic and OpenAI-compatible providers, with retries and a call budget |
