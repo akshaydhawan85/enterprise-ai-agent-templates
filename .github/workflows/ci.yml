@@ -18,3 +18,16 @@ jobs:
       - run: ./run_tests.sh
       - name: Compile all agents
         run: python -m compileall -q agents
+
+  featured-agents:
+    # The five agents featured in the README, each with its own full test suite.
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        agent: [contract-review-agent, credit-underwriting-agent, insurance-claims-agent, permit-processing-agent, procurement-agent]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: sh scripts/run_agent_tests.sh ${{ matrix.agent }} python

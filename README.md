@@ -6,6 +6,20 @@ Practical, runnable building blocks for **building AI agents and agent framework
 
 > Everything here is generic and company-neutral. Example agents use synthetic data and mocked integrations. This is educational reference code, not production software and not legal, medical, financial, tax or compliance advice.
 
+## Start here: five featured agents
+
+Each one is a complete application: a tool-calling agent behind the model gateway, a FastAPI backend, a React review UI, an audit trail and its own test suite. CI runs all five suites on every push.
+
+| Agent | What it does | Where the governance is | Tests |
+|---|---|---|---|
+| [contract-review](agents/contract-review-agent) | Extracts clauses, scores risk against a company playbook, drafts redlines | Playbook returns accept / negotiate / escalate / reject; hash-chained audit log; MCP server | 251 |
+| [credit-underwriting](agents/credit-underwriting-agent) | Analyses financial statements and bureau data, stress-tests, recommends a loan decision | Approval tier set by loan size (auto, VP, SVP, committee); tamper-evident audit trail | 350 |
+| [insurance-claims](agents/insurance-claims-agent) | Reads claim documents, scores fraud, estimates reserves, routes adjudication | Adjudication workflow that validates every status change; claims above a fraud-score threshold are flagged | 306 |
+| [permit-processing](agents/permit-processing-agent) | Reviews building permits against code, routes plan review, calculates fees | Egress and occupant-load checks are deterministic code, not model judgment; MCP server | 317 |
+| [procurement](agents/procurement-agent) | Evaluates vendors and RFPs, analyses spend, optimises purchase orders | Purchase-order approval restricted by role and logged; MCP server | 265 |
+
+The other 27 agents follow the same anatomy and are listed [below](#example-agents-agents). Agents deploy with Docker Compose, and most include Terraform for AWS containers. For the same patterns on Amazon Bedrock AgentCore, with the user's identity checked on every hop, see [governed-agent-platform](https://github.com/akshaydhawan85/governed-agent-platform).
+
 ## Why this repository exists
 
 Most agent demos show a model calling a tool. Real organizations need the parts around it: who may the agent act for, what does it do without asking, what happens when its input is hostile, how do you know it still works after you change the prompt, and what did it do last Tuesday. This repository shows those parts in code you can read, run and fork.
