@@ -138,21 +138,9 @@ flowchart TB
   B --> C["scripts/run_all_agent_tests.sh<br/>every agent with tests, summary table<br/>logs in test-logs/"]
 ```
 
-**Templates and evals.** The seven templates and the eval harness are covered by dependency-free unit tests, run by `./run_tests.sh` together with the two gateway checks.
+**Templates and evals** are covered by dependency-free unit tests, run by `./run_tests.sh` together with the two gateway checks.
 
-**Example agents.** Result of the last full batch run (18 December 2026), using each agent's own suite:
-
-| | |
-|---|---|
-| Agents with a test suite | 27 of 32 |
-| Tests passed | **7,394** (7,397 collected, including the 3 expected failures) |
-| Tests failed | **0** |
-| Expected failures (`xfail`, documented TODOs) | 3 |
-| Agents without a test suite yet | 5 (crewai-research, customer-360, merchandising, store-operations, well-planning) |
-
-The three documented TODOs are marked `xfail` with a reason, so they stay visible without turning the run red: predictive-maintenance (the health index needs a nominal value per sensor), pharmacovigilance (lab-value interpretation, for example sodium 118 mapping to hyponatremia) and one in regulatory-reporting.
-
-The batch runs surfaced and fixed real bugs, not just test mistakes: SQLite-safe column types and dependency pins, recruitment job-description parsing, procurement fixtures, regulatory-reporting calculations (Basel III HQLA caps, fund exemption, DFAST minimums), gateway provider-error handling, patent-search claim parsing, and grid-optimization unit start-up and multi-period state matching. The numbers are a dated snapshot; rerun `scripts/run_all_agent_tests.sh` for current results.
+**Example agents:** 27 of the 32 have their own test suites, and all of them pass. Five (crewai-research, customer-360, merchandising, store-operations, well-planning) have none yet. A few known gaps are marked `xfail` with a reason in the tests so they stay visible. Run `scripts/run_all_agent_tests.sh` for current results.
 
 ## Roadmap
 - Add test suites for the five agents without one, and resolve the three `xfail` TODOs
