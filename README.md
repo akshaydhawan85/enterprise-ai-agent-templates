@@ -140,30 +140,22 @@ flowchart TB
 
 **Templates and evals.** The seven templates and the eval harness are covered by dependency-free unit tests, run by `./run_tests.sh` together with the two gateway checks.
 
-**Example agents.** Snapshot from the last full batch run (17 December 2026), using each agent's own suite:
+**Example agents.** Result of the last full batch run (18 December 2026), using each agent's own suite:
 
-| | Agents | Tests |
-|---|---|---|
-| With a test suite | 27 of 32 | 7,408 collected |
-| Fully passing | 11 | all |
-| With failures | 16 | 37 failing in total, none erroring |
-| No test suite yet | 5 (crewai-research, customer-360, merchandising, store-operations, well-planning) | none |
-
-Overall: **7,371 passed, 37 failed, 0 errors.**
-
-| Result | Agents |
+| | |
 |---|---|
-| All pass | clinical-trial, contract-review, esg-reporting, insurance-claims, kyc-aml, permit-processing, prior-auth, procurement, regulatory-change, supply-chain, tax-compliance |
-| 1 failing | benefits-eligibility, demand-forecasting, due-diligence, grant-review, litigation-risk |
-| 2 failing | credit-underwriting, ediscovery, grid-optimization, patent-search, pharmacovigilance |
-| 3 failing | portfolio-rebalancing, quality-inspection, recruitment-screening |
-| 4 failing | medical-coding, predictive-maintenance |
-| 5 failing | regulatory-reporting |
+| Agents with a test suite | 27 of 32 |
+| Tests passed | **7,409** |
+| Tests failed | **0** |
+| Expected failures (`xfail`, documented TODOs) | 3 |
+| Agents without a test suite yet | 5 (crewai-research, customer-360, merchandising, store-operations, well-planning) |
 
-Recent fixes already landed from these runs: SQLite-safe column types and dependency pins, recruitment job-description parsing, procurement fixtures, regulatory-reporting calculations, gateway provider-error handling, patent-search claim parsing and a credit-underwriting test ordering bug. The remaining failures are tracked in the roadmap below. The numbers are a dated snapshot, not a guarantee; rerun `scripts/run_all_agent_tests.sh` for current results.
+The three documented TODOs are marked `xfail` with a reason, so they stay visible without turning the run red: predictive-maintenance (the health index needs a nominal value per sensor), pharmacovigilance (lab-value interpretation, for example sodium 118 mapping to hyponatremia) and one in regulatory-reporting.
+
+The batch runs surfaced and fixed real bugs, not just test mistakes: SQLite-safe column types and dependency pins, recruitment job-description parsing, procurement fixtures, regulatory-reporting calculations (Basel III HQLA caps, fund exemption, DFAST minimums), gateway provider-error handling, patent-search claim parsing, and grid-optimization unit start-up and multi-period state matching. The numbers are a dated snapshot; rerun `scripts/run_all_agent_tests.sh` for current results.
 
 ## Roadmap
-- Fix the remaining 37 failing agent tests and add test suites for the five agents without one
+- Add test suites for the five agents without one, and resolve the three `xfail` TODOs
 - Per-task model selection through the gateway (for agents that use separate fast and main models)
 - An embeddings adapter, so document-search agents are also provider-neutral
 - True token streaming through the gateway for non-Bedrock providers
