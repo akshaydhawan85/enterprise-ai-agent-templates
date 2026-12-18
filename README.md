@@ -145,7 +145,7 @@ flowchart TB
 | | |
 |---|---|
 | Agents with a test suite | 27 of 32 |
-| Tests passed | **7,409** |
+| Tests passed | **7,394** (7,397 collected, including the 3 expected failures) |
 | Tests failed | **0** |
 | Expected failures (`xfail`, documented TODOs) | 3 |
 | Agents without a test suite yet | 5 (crewai-research, customer-360, merchandising, store-operations, well-planning) |
