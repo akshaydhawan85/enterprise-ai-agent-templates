@@ -73,7 +73,7 @@ Two scripts keep this honest: `scripts/check_gateway_copies.py` verifies that ev
 ### Templates (`templates/`)
 | Template | Purpose |
 |---|---|
-| [`a2a-agent`](templates/a2a-agent) | A minimal agent others can call: agent card, `POST /tasks`, tools-as-skills registry, Dockerfile, tracing hook |
+| [`a2a-agent`](templates/a2a-agent) | A minimal agent others can call over A2A 0.3: agent card, `message/send`, `tasks/get`, `tasks/cancel`, tools-as-skills registry, Dockerfile, tracing hook |
 | [`mcp-server`](templates/mcp-server) | A Model Context Protocol tool server (JSON-RPC 2.0) with bearer-token auth that fails closed and a health check |
 | [`rag-service`](templates/rag-service) | Retrieval-augmented generation: chunking, pluggable embedder/store/LLM, text and image ingestion, citations, and "I don't have enough information" |
 | [`repo-assistant`](templates/repo-assistant) | Ask questions about a codebase and get `path:start-end` citations; skips secrets and vendored code |

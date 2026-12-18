@@ -4,7 +4,7 @@ Small, readable starting points. Each is self-contained (copy a folder and it wo
 
 | Template | Purpose | Key ideas | Tests |
 |---|---|---|---|
-| [`a2a-agent`](a2a-agent) | A minimal agent others can call over HTTP | Agent card at `/.well-known/agent.json`, `POST /tasks`, tools-as-skills registry, Dockerfile, tracing hook | 5 |
+| [`a2a-agent`](a2a-agent) | A minimal agent others can call over A2A 0.3 (JSON-RPC) | Agent card at `/.well-known/agent-card.json`, `message/send`, `tasks/get`, `tasks/cancel`, tools-as-skills registry, Dockerfile, tracing hook | 12 |
 | [`mcp-server`](mcp-server) | Expose tools over the Model Context Protocol | JSON-RPC 2.0 (`initialize`, `tools/list`, `tools/call`), bearer-token auth that fails closed, health check | 5 |
 | [`rag-service`](rag-service) | Retrieval-augmented generation with citations | Chunking with overlap, pluggable embedder/store/LLM/captioner, text + image (caption) ingestion, "not enough information" threshold | 5 |
 | [`repo-assistant`](repo-assistant) | Ask questions about a codebase | Repo indexer that skips secrets and vendored code, BM25-style identifier search, `path:start-end` citations | 4 |

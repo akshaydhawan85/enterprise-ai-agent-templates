@@ -46,7 +46,7 @@ Rules of thumb:
 ## 6. Multi-agent design
 - Prefer one orchestrator with specialist skills over many free-roaming agents (see [`skills/orchestrator-pattern`](../skills/orchestrator-pattern)).
 - Pass structured, minimal context between agents.
-- Use a standard interface (an agent card plus a task endpoint; see [`templates/a2a-agent`](../templates/a2a-agent)) and standard tool protocols (see [`templates/mcp-server`](../templates/mcp-server)).
+- Use a standard interface (an agent card plus the A2A task methods; see [`templates/a2a-agent`](../templates/a2a-agent)) and standard tool protocols (see [`templates/mcp-server`](../templates/mcp-server)).
 
 ## 7. Checklist before production
 - [ ] Owner and risk tier recorded
