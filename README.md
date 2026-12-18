@@ -1,5 +1,7 @@
 # Enterprise AI Agent Templates
 
+[![ci](https://github.com/akshaydhawan85/enterprise-ai-agent-templates/actions/workflows/ci.yml/badge.svg)](https://github.com/akshaydhawan85/enterprise-ai-agent-templates/actions/workflows/ci.yml)
+
 Practical, runnable building blocks for **building AI agents and agent frameworks that are safe to use at work**: a reference architecture, small starter templates, a library of reusable agent skills, an evaluation harness that can actually fail, and 32 full-stack example agents across regulated industries.
 
 > Everything here is generic and company-neutral. Example agents use synthetic data and mocked integrations. This is educational reference code, not production software and not legal, medical, financial, tax or compliance advice.
@@ -63,7 +65,7 @@ Two scripts keep this honest: `scripts/check_gateway_copies.py` verifies that ev
 | [`skills/`](skills) | Five generic `SKILL.md` playbooks plus an orchestrator pattern with an approval gate and an adoption template | teach an agent a repeatable procedure |
 | [`evals/`](evals) | A scenario-based harness with 10 check types and 6 scenarios, including prompt injection, refund limits and PII leakage | prove your agent behaves, and catch regressions |
 | [`agents/`](agents) | 32 full-stack reference agents (backend, MCP server, React review UI, audit trail, Terraform, tests); see [`agents/README.md`](agents/README.md) for the anatomy and a table of all 32 | see how a regulated-industry agent is structured end to end |
-| [`ci/`](ci) | A ready-to-enable GitHub Actions workflow (`ci.yml`) | run the tests on every push |
+| [`.github/workflows/`](.github/workflows) | The CI workflow: template, eval and gateway-consistency tests on every push | see the badge above |
 | `scripts/` | `run_agent_tests.sh <agent>` runs one agent's tests in a throwaway virtual environment; `run_all_agent_tests.sh` runs every agent that has tests and prints a summary table (logs go to `test-logs/`, git-ignored); `check_gateway_copies.py` and `check_agents_use_gateway.py` keep the model gateway consistent | test one agent, test them all, or guard the repository in CI |
 | `run_tests.sh` | One command that runs all template and eval test suites plus the gateway checks | verify everything locally |
 | `LICENSE` | MIT | reuse the code |

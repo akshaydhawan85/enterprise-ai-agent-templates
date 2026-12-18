@@ -1,6 +1,11 @@
-# To enable CI, move this file to .github/workflows/ci.yml
 name: ci
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
 jobs:
   templates:
     runs-on: ubuntu-latest
