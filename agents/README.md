@@ -1,6 +1,6 @@
 # Example agents
 
-Thirty-two full-stack reference agents, one per business domain. They are **demos**: synthetic data, mocked integrations, and no real client or employer information. Use them to see how a regulated-industry agent is structured, then fork one and replace the mocks with your own systems.
+Thirty-one full-stack reference agents, one per business domain. They are **demos**: synthetic data, mocked integrations, and no real client or employer information. Use them to see how a regulated-industry agent is structured, then fork one and replace the mocks with your own systems.
 
 ## Shared anatomy
 Most agents follow the same layout, so once you read one you can navigate all of them:
@@ -22,7 +22,7 @@ Agents call the model in the Bedrock Converse format and default to **AWS Bedroc
 
 | Status | Agents |
 |---|---|
-| Switch with `MODEL_PROVIDER` | 30 agents: every agent that creates its own Bedrock client. Each carries a copy of [`model_gateway.py`](../templates/model-gateway/model_gateway.py), passes the provider variables through Docker Compose or `.env.example`, and has a "Model provider" section in its README. |
+| Switch with `MODEL_PROVIDER` | 29 agents: every agent that creates its own Bedrock client. Each carries a copy of [`model_gateway.py`](../templates/model-gateway/model_gateway.py), passes the provider variables through Docker Compose or `.env.example`, and has a "Model provider" section in its README. |
 | Already provider-neutral | [`crewai-research-agent`](crewai-research-agent): CrewAI picks the provider from its own `LLM_PROVIDER` setting (Anthropic, OpenAI or Bedrock). |
 | Client supplied by the caller | [`patent-search-agent`](patent-search-agent) never builds a client; pass it `create_client(...)` from the gateway. |
 
@@ -96,7 +96,6 @@ Compare providers with the [evals](../evals) before relying on one: behavior dif
 | Agent | What it does |
 |---|---|
 | [`customer-360-agent`](customer-360-agent) | Segmentation, lifetime value, churn risk, next-best-action and sentiment |
-| [`recruitment-screening-agent`](recruitment-screening-agent) | Resume parsing, candidate-job matching and bias-detection analytics |
 | [`crewai-research-agent`](crewai-research-agent) | A multi-agent research crew built with CrewAI for market and competitive research |
 
 ## Using one

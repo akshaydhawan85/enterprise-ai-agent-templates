@@ -43,7 +43,7 @@ The `modelId` your code passes is a Bedrock id, so other providers use the model
 3. Pass `MODEL_PROVIDER` and the provider variables into the container's environment.
 4. Add a test like `agents/kyc-aml-agent/tests/test_model_gateway_pilot.py`.
 
-30 of the 32 example agents use it (see the status table in [`agents/README.md`](../../agents/README.md)). `scripts/check_gateway_copies.py` fails if a vendored copy drifts from this file, and `scripts/check_agents_use_gateway.py` fails if an agent creates a raw Bedrock client.
+29 of the 31 example agents use it (see the status table in [`agents/README.md`](../../agents/README.md)). `scripts/check_gateway_copies.py` fails if a vendored copy drifts from this file, and `scripts/check_agents_use_gateway.py` fails if an agent creates a raw Bedrock client.
 
 ## Limits to know when you switch away from Bedrock
 - **Embeddings**: `invoke_model` (Titan embeddings) is Bedrock-only and raises `UnsupportedOperation` with a clear message.

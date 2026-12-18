@@ -18,7 +18,7 @@ Each one is a complete application: a tool-calling agent behind the model gatewa
 | [permit-processing](agents/permit-processing-agent) | Reviews building permits against code, routes plan review, calculates fees | Egress and occupant-load checks are deterministic code, not model judgment; MCP server | 317 |
 | [procurement](agents/procurement-agent) | Evaluates vendors and RFPs, analyses spend, optimises purchase orders | Purchase-order approval restricted by role and logged; MCP server | 265 |
 
-The other 27 agents follow the same anatomy and are listed [below](#example-agents-agents). Agents deploy with Docker Compose, and most include Terraform for AWS containers. For the same patterns on Amazon Bedrock AgentCore, with the user's identity checked on every hop, see [governed-agent-platform](https://github.com/akshaydhawan85/governed-agent-platform).
+The other 26 agents follow the same anatomy and are listed [below](#example-agents-agents). Agents deploy with Docker Compose, and most include Terraform for AWS containers. For the same patterns on Amazon Bedrock AgentCore, with the user's identity checked on every hop, see [governed-agent-platform](https://github.com/akshaydhawan85/governed-agent-platform).
 
 ## Why this repository exists
 
@@ -53,7 +53,7 @@ Five principles run through every folder:
 
 ## One agent, any model provider
 
-Thirty of the 32 example agents talk to their model through a small vendored **model gateway** instead of a provider SDK. The agent keeps one Bedrock-Converse-shaped interface; an environment variable picks the provider. No agent code changes when you switch.
+Twenty-nine of the 31 example agents talk to their model through a small vendored **model gateway** instead of a provider SDK. The agent keeps one Bedrock-Converse-shaped interface; an environment variable picks the provider. No agent code changes when you switch.
 
 ```mermaid
 flowchart LR
@@ -78,7 +78,7 @@ Two scripts keep this honest: `scripts/check_gateway_copies.py` verifies that ev
 | [`templates/`](templates) | Seven small, dependency-free starters (below), each with tests | start a new agent, tool server, retrieval service or code assistant |
 | [`skills/`](skills) | Five generic `SKILL.md` playbooks plus an orchestrator pattern with an approval gate and an adoption template | teach an agent a repeatable procedure |
 | [`evals/`](evals) | A scenario-based harness with 10 check types and 6 scenarios, including prompt injection, refund limits and PII leakage | prove your agent behaves, and catch regressions |
-| [`agents/`](agents) | 32 full-stack reference agents (backend, MCP server, React review UI, audit trail, Terraform, tests); see [`agents/README.md`](agents/README.md) for the anatomy and a table of all 32 | see how a regulated-industry agent is structured end to end |
+| [`agents/`](agents) | 31 full-stack reference agents (backend, MCP server, React review UI, audit trail, Terraform, tests); see [`agents/README.md`](agents/README.md) for the anatomy and a table of all 31 | see how a regulated-industry agent is structured end to end |
 | [`.github/workflows/`](.github/workflows) | The CI workflow: template, eval and gateway-consistency tests on every push | see the badge above |
 | `scripts/` | `run_agent_tests.sh <agent>` runs one agent's tests in a throwaway virtual environment; `run_all_agent_tests.sh` runs every agent that has tests and prints a summary table (logs go to `test-logs/`, git-ignored); `check_gateway_copies.py` and `check_agents_use_gateway.py` keep the model gateway consistent | test one agent, test them all, or guard the repository in CI |
 | `run_tests.sh` | One command that runs all template and eval test suites plus the gateway checks | verify everything locally |
@@ -92,7 +92,7 @@ Two scripts keep this honest: `scripts/check_gateway_copies.py` verifies that ev
 | [`rag-service`](templates/rag-service) | Retrieval-augmented generation: chunking, pluggable embedder/store/LLM, text and image ingestion, citations, and "I don't have enough information" |
 | [`repo-assistant`](templates/repo-assistant) | Ask questions about a codebase and get `path:start-end` citations; skips secrets and vendored code |
 | [`llm-adapters`](templates/llm-adapters) | One `callable(prompt) -> str` interface for Anthropic and OpenAI-compatible providers, with retries and a call budget |
-| [`model-gateway`](templates/model-gateway) | Make tool-calling agents provider-neutral: switch between AWS Bedrock, Anthropic and OpenAI-compatible APIs with `MODEL_PROVIDER`, without rewriting the agent (30 of the 32 agents use it) |
+| [`model-gateway`](templates/model-gateway) | Make tool-calling agents provider-neutral: switch between AWS Bedrock, Anthropic and OpenAI-compatible APIs with `MODEL_PROVIDER`, without rewriting the agent (29 of the 31 agents use it) |
 | [`tracing`](templates/tracing) | Nested spans, JSON-lines export, OpenTelemetry-style fields and secret redaction |
 
 ### Skills (`skills/`)
@@ -114,7 +114,7 @@ Two scripts keep this honest: `scripts/check_gateway_copies.py` verifies that ev
 | Insurance and public sector | insurance-claims, permit-processing, esg-reporting |
 | Operations and supply chain | supply-chain, procurement, demand-forecasting, quality-inspection, predictive-maintenance, store-operations, merchandising |
 | Energy | grid-optimization, well-planning |
-| Customer and research | customer-360, recruitment-screening, crewai-research |
+| Customer and research | customer-360, crewai-research |
 
 ## How the pieces connect
 
@@ -156,7 +156,7 @@ flowchart TB
 
 **Templates and evals** are covered by dependency-free unit tests, run by `./run_tests.sh` together with the two gateway checks.
 
-**Example agents:** 27 of the 32 have their own test suites, and all of them pass. Five (crewai-research, customer-360, merchandising, store-operations, well-planning) have none yet. A few known gaps are marked `xfail` with a reason in the tests so they stay visible. Run `scripts/run_all_agent_tests.sh` for current results.
+**Example agents:** 26 of the 31 have their own test suites, and all of them pass. Five (crewai-research, customer-360, merchandising, store-operations, well-planning) have none yet. A few known gaps are marked `xfail` with a reason in the tests so they stay visible. Run `scripts/run_all_agent_tests.sh` for current results.
 
 ## Roadmap
 - Add test suites for the five agents without one, and resolve the three `xfail` TODOs
