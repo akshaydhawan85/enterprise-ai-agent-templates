@@ -112,9 +112,11 @@ async def handle_run_stress_test(
     current = starting_result
     total_losses = 0.0
     total_ppnr = 0.0
-    min_cet1 = starting_result.cet1_ratio
-    min_tier1 = starting_result.tier1_ratio
-    min_total_cap = starting_result.total_capital_ratio
+    # Minimums are over the projected quarters, as in DFAST; seeding them with the starting
+    # ratio pinned every scenario's minimum to the same starting value
+    min_cet1 = float("inf")
+    min_tier1 = float("inf")
+    min_total_cap = float("inf")
 
     loss_mults = params.get("loss_rate_mult", [1.0] * projection_quarters)
     ppnr_mults = params.get("ppnr_mult", [1.0] * projection_quarters)
@@ -149,6 +151,11 @@ async def handle_run_stress_test(
             "tier1_ratio": round(current.tier1_ratio, 6),
             "total_capital_ratio": round(current.total_capital_ratio, 6),
         })
+
+    if not quarter_projections:  # nothing projected: the starting ratios are the minimums
+        min_cet1 = starting_result.cet1_ratio
+        min_tier1 = starting_result.tier1_ratio
+        min_total_cap = starting_result.total_capital_ratio
 
     ending_capital = {
         "cet1": current.cet1,

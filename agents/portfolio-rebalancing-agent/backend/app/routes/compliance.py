@@ -41,6 +41,7 @@ async def check_compliance(
             "market_value": h.market_value,
             "sector": h.sector,
             "issuer": h.issuer or h.symbol,
+            "security_type": h.security_type,
             "asset_class": h.asset_class.value,
             "esg_score": h.esg_score,
             "is_restricted": h.is_restricted,

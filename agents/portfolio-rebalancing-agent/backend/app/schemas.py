@@ -58,6 +58,7 @@ class HoldingCreate(BaseModel):
     current_price: float = Field(gt=0)
     cost_basis: float = Field(ge=0)
     issuer: Optional[str] = None
+    security_type: Optional[str] = None  # etf / mutual_fund / index_fund are exempt from concentration limits
     country: str = "US"
     esg_score: Optional[float] = None
     is_restricted: bool = False
@@ -78,6 +79,7 @@ class HoldingResponse(BaseModel):
     cost_basis: float
     unrealized_gain_loss: float
     issuer: Optional[str]
+    security_type: Optional[str] = None
     country: str
     esg_score: Optional[float]
     is_restricted: bool

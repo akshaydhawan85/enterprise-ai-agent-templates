@@ -161,6 +161,7 @@ class Holding(Base):
     cost_basis: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
     unrealized_gain_loss: Mapped[float] = mapped_column(Float, default=0.0)
     issuer: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    security_type: Mapped[Optional[str]] = mapped_column(String(30), nullable=True)  # stock, etf, mutual_fund, ...
     country: Mapped[str] = mapped_column(String(3), default="US")
     esg_score: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
     is_restricted: Mapped[bool] = mapped_column(Boolean, default=False)

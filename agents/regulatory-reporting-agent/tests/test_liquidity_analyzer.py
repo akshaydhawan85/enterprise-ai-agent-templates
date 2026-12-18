@@ -20,18 +20,18 @@ class TestHQLACalculation:
         assert total == 6000
 
     def test_level2a_haircut(self, liquidity_analyzer):
-        comp = LCRComponents(gse_bonds=1000, aa_corporate_bonds=1000)
+        comp = LCRComponents(cash=100_000, gse_bonds=1000, aa_corporate_bonds=1000)  # Level 1 so the caps don't bind
         _, l2a, _, _, _, _ = liquidity_analyzer.calculate_hqla(comp)
         assert l2a == pytest.approx(2000 * (1 - HAIRCUT_LEVEL2A), abs=1)
 
     def test_level2b_haircut_corporate(self, liquidity_analyzer):
-        comp = LCRComponents(bbb_corporate_bonds=1000)
+        comp = LCRComponents(cash=100_000, bbb_corporate_bonds=1000)
         _, _, l2b, _, _, _ = liquidity_analyzer.calculate_hqla(comp)
         expected = 1000 * (1 - HAIRCUT_LEVEL2B_CORP)
         assert l2b == pytest.approx(expected, abs=1)
 
     def test_level2b_haircut_rmbs(self, liquidity_analyzer):
-        comp = LCRComponents(rmbs=1000)
+        comp = LCRComponents(cash=100_000, rmbs=1000)
         _, _, l2b, _, _, _ = liquidity_analyzer.calculate_hqla(comp)
         expected = 1000 * (1 - HAIRCUT_LEVEL2B_RMBS)
         assert l2b == pytest.approx(expected, abs=1)
@@ -41,6 +41,19 @@ class TestHQLACalculation:
         comp = LCRComponents(cash=100, gse_bonds=10000, aa_corporate_bonds=10000)
         _, _, _, total, l2_cap, _ = liquidity_analyzer.calculate_hqla(comp)
         assert l2_cap is True
+
+    def test_no_level1_means_no_level2(self, liquidity_analyzer):
+        # Basel III: Level 2 is capped at 2/3 of Level 1, so without Level 1 none of it counts
+        comp = LCRComponents(gse_bonds=1000, bbb_corporate_bonds=1000)
+        _, l2a, l2b, total, l2_cap, _ = liquidity_analyzer.calculate_hqla(comp)
+        assert (l2a, l2b, total) == (0, 0, 0)
+        assert l2_cap is True
+
+    def test_level2_at_most_40pct_of_hqla(self, liquidity_analyzer):
+        comp = LCRComponents(cash=1000, gse_bonds=5000)
+        l1, l2a, _, total, _, _ = liquidity_analyzer.calculate_hqla(comp)
+        assert l2a == pytest.approx(2 / 3 * l1)
+        assert l2a / total == pytest.approx(0.40)
 
     def test_no_cap_needed(self, liquidity_analyzer):
         comp = LCRComponents(cash=10000, gse_bonds=100)

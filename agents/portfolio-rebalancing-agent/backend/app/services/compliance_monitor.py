@@ -13,6 +13,10 @@ from enum import Enum
 from typing import Any, Dict, List, Optional, Set
 
 
+
+# Holdings with these security_type values are diversified funds, exempt from concentration limits
+FUND_SECURITY_TYPES = {"etf", "mutual_fund", "index_fund"}
+
 class ViolationSeverity(str, Enum):
     HARD = "hard"      # Must trade immediately
     SOFT = "soft"      # Cure within period
@@ -152,6 +156,10 @@ class ComplianceMonitor:
         violations: List[Violation] = []
         if total_value <= 0:
             return violations
+
+        # Diversified funds are exempt: a 60/40 VTI/AGG portfolio is not concentrated in one
+        # security, issuer (the fund sponsor) or sector
+        holdings = [h for h in holdings if (h.get("security_type") or "").lower() not in FUND_SECURITY_TYPES]
 
         for h in holdings:
             weight = h.get("market_value", 0) / total_value * 100

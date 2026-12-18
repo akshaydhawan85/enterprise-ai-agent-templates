@@ -22,7 +22,10 @@ flowchart LR
   G -->|human approves| X[Consequential action]
   O -.->|spans| OB[Tracing]
   E[Evals] -.->|score every change| O
-  L[LLM adapter] --- O
+  O --> MG[Model gateway]
+  MG --> P1[AWS Bedrock]
+  MG --> P2[Anthropic API]
+  MG --> P3[OpenAI-compatible API]
 ```
 
 Five principles run through every folder:
@@ -31,6 +34,25 @@ Five principles run through every folder:
 3. **Untrusted input is data**, never instructions.
 4. **Fail closed**: missing auth, config or policy means refuse.
 5. **Measure it**: trace every run, evaluate every change.
+
+## One agent, any model provider
+
+Thirty of the 32 example agents talk to their model through a small vendored **model gateway** instead of a provider SDK. The agent keeps one Bedrock-Converse-shaped interface; an environment variable picks the provider. No agent code changes when you switch.
+
+```mermaid
+flowchart LR
+  A[Agent code<br/>converse-style calls] --> G[model_gateway.py]
+  G -->|MODEL_PROVIDER=bedrock| B[AWS Bedrock]
+  G -->|MODEL_PROVIDER=anthropic| C[Anthropic API]
+  G -->|MODEL_PROVIDER=openai| D[OpenAI-compatible API]
+  G -.->|provider errors| E[Caught and returned as a clean error result]
+```
+
+```bash
+MODEL_PROVIDER=anthropic ANTHROPIC_API_KEY=... docker compose up --build
+```
+
+Two scripts keep this honest: `scripts/check_gateway_copies.py` verifies that every vendored copy of the gateway is identical to the template, and `scripts/check_agents_use_gateway.py` fails if an agent creates a raw Bedrock client. `crewai-research` is already provider-neutral through CrewAI, and `patent-search` takes an injected client. Details: [`templates/model-gateway`](templates/model-gateway) and [`agents/README.md`](agents/README.md#choosing-the-model-provider).
 
 ## What is in each folder
 
@@ -42,7 +64,7 @@ Five principles run through every folder:
 | [`evals/`](evals) | A scenario-based harness with 10 check types and 6 scenarios, including prompt injection, refund limits and PII leakage | prove your agent behaves, and catch regressions |
 | [`agents/`](agents) | 32 full-stack reference agents (backend, MCP server, React review UI, audit trail, Terraform, tests); see [`agents/README.md`](agents/README.md) for the anatomy and a table of all 32 | see how a regulated-industry agent is structured end to end |
 | [`ci/`](ci) | A ready-to-enable GitHub Actions workflow (`ci.yml`) | run the tests on every push |
-| `scripts/` | `run_agent_tests.sh <agent>` runs one agent's own tests in a throwaway virtual environment; two checks keep the model gateway consistent across agents | test an agent, or guard the repository in CI |
+| `scripts/` | `run_agent_tests.sh <agent>` runs one agent's tests in a throwaway virtual environment; `run_all_agent_tests.sh` runs every agent that has tests and prints a summary table (logs go to `test-logs/`, git-ignored); `check_gateway_copies.py` and `check_agents_use_gateway.py` keep the model gateway consistent | test one agent, test them all, or guard the repository in CI |
 | `run_tests.sh` | One command that runs all template and eval test suites plus the gateway checks | verify everything locally |
 | `LICENSE` | MIT | reuse the code |
 
@@ -102,14 +124,46 @@ curl -s localhost:8080/ingest -d '{"doc_id":"a","text":"The warranty lasts two y
 curl -s localhost:8080/query  -d '{"question":"How long is the warranty?"}'
 ```
 
-Run any agent's own tests: `scripts/run_agent_tests.sh kyc-aml-agent` (needs Python 3.12 or 3.13).
+Run one agent's own tests: `scripts/run_agent_tests.sh kyc-aml-agent` (needs Python 3.12 or 3.13). Run all of them: `scripts/run_all_agent_tests.sh` (slow; see Testing status).
 
 Run an example agent: open `agents/<name>/README.md`, copy `.env.example` to `.env`, add your own keys, then `docker compose up --build`.
 
 ## Testing status
-The seven templates and the eval harness are covered by 50 dependency-free unit tests run by `./run_tests.sh`. The example agents under `agents/` compile cleanly; each has its own test suite that needs that agent's Python and Node dependencies installed.
+
+Three layers, from fast and dependency-free to slow and realistic:
+
+```mermaid
+flowchart TB
+  A["./run_tests.sh<br/>templates + evals + gateway checks<br/>Python 3.10+, no installs"] --> B["scripts/run_agent_tests.sh &lt;agent&gt;<br/>one agent in a throwaway venv<br/>Python 3.12 or 3.13"]
+  B --> C["scripts/run_all_agent_tests.sh<br/>every agent with tests, summary table<br/>logs in test-logs/"]
+```
+
+**Templates and evals.** The seven templates and the eval harness are covered by dependency-free unit tests, run by `./run_tests.sh` together with the two gateway checks.
+
+**Example agents.** Snapshot from the last full batch run (17 December 2026), using each agent's own suite:
+
+| | Agents | Tests |
+|---|---|---|
+| With a test suite | 27 of 32 | 7,408 collected |
+| Fully passing | 11 | all |
+| With failures | 16 | 37 failing in total, none erroring |
+| No test suite yet | 5 (crewai-research, customer-360, merchandising, store-operations, well-planning) | none |
+
+Overall: **7,371 passed, 37 failed, 0 errors.**
+
+| Result | Agents |
+|---|---|
+| All pass | clinical-trial, contract-review, esg-reporting, insurance-claims, kyc-aml, permit-processing, prior-auth, procurement, regulatory-change, supply-chain, tax-compliance |
+| 1 failing | benefits-eligibility, demand-forecasting, due-diligence, grant-review, litigation-risk |
+| 2 failing | credit-underwriting, ediscovery, grid-optimization, patent-search, pharmacovigilance |
+| 3 failing | portfolio-rebalancing, quality-inspection, recruitment-screening |
+| 4 failing | medical-coding, predictive-maintenance |
+| 5 failing | regulatory-reporting |
+
+Recent fixes already landed from these runs: SQLite-safe column types and dependency pins, recruitment job-description parsing, procurement fixtures, regulatory-reporting calculations, gateway provider-error handling, patent-search claim parsing and a credit-underwriting test ordering bug. The remaining failures are tracked in the roadmap below. The numbers are a dated snapshot, not a guarantee; rerun `scripts/run_all_agent_tests.sh` for current results.
 
 ## Roadmap
+- Fix the remaining 37 failing agent tests and add test suites for the five agents without one
 - Per-task model selection through the gateway (for agents that use separate fast and main models)
 - An embeddings adapter, so document-search agents are also provider-neutral
 - True token streaming through the gateway for non-Bedrock providers

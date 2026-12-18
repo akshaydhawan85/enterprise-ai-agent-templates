@@ -109,7 +109,10 @@ TOOL_DEFINITIONS: List[Dict[str, Any]] = [
             "type": "object",
             "properties": {
                 "portfolio_id": {"type": "string"},
-                "holdings": {"type": "array"},
+                "holdings": {
+                    "type": "array",
+                    "description": "Holdings with symbol, market_value, sector, issuer, asset_class. Set security_type to etf, mutual_fund or index_fund for diversified funds, which are exempt from concentration limits.",
+                },
                 "total_value": {"type": "number"},
                 "include_esg": {"type": "boolean"},
             },

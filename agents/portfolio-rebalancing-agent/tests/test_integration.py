@@ -40,8 +40,8 @@ class TestRetirementPortfolioRebalance:
 
     def test_compliance_after_rebalance(self):
         holdings = [
-            {"symbol": "VTI", "market_value": 600000, "sector": "broad", "issuer": "Vanguard", "asset_class": "equity"},
-            {"symbol": "AGG", "market_value": 400000, "sector": "bonds", "issuer": "iShares", "asset_class": "fixed_income"},
+            {"symbol": "VTI", "market_value": 600000, "sector": "broad", "issuer": "Vanguard", "asset_class": "equity", "security_type": "etf"},
+            {"symbol": "AGG", "market_value": 400000, "sector": "bonds", "issuer": "iShares", "asset_class": "fixed_income", "security_type": "etf"},
         ]
         monitor = ComplianceMonitor()
         report = monitor.check_compliance("retirement", holdings, 1000000)
@@ -200,8 +200,8 @@ class TestFullPipeline:
     def test_pre_trade_compliance_then_execute(self):
         monitor = ComplianceMonitor()
         holdings = [
-            {"symbol": "VTI", "market_value": 600000, "sector": "broad", "issuer": "Vanguard", "asset_class": "equity"},
-            {"symbol": "AGG", "market_value": 400000, "sector": "bonds", "issuer": "iShares", "asset_class": "fixed_income"},
+            {"symbol": "VTI", "market_value": 600000, "sector": "broad", "issuer": "Vanguard", "asset_class": "equity", "security_type": "etf"},
+            {"symbol": "AGG", "market_value": 400000, "sector": "bonds", "issuer": "iShares", "asset_class": "fixed_income", "security_type": "etf"},
         ]
         trades = [{"symbol": "VTI", "side": "buy", "amount": 50000, "asset_class": "equity"}]
         report = monitor.pre_trade_check(holdings, 1000000, trades)

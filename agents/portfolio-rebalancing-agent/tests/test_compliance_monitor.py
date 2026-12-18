@@ -11,12 +11,16 @@ def _monitor(**kw):
 
 
 def _holdings(concentrated=False, with_restricted=False, with_esg=False):
+    # Diversified: three stocks at the 5% single-security limit, the rest in funds (exempt from
+    # concentration limits). holdings[0] stays a stock so concentrated=True creates a breach.
     holdings = [
-        {"symbol": "AAPL", "market_value": 30000, "sector": "technology", "issuer": "Apple", "asset_class": "equity"},
-        {"symbol": "MSFT", "market_value": 25000, "sector": "technology", "issuer": "Microsoft", "asset_class": "equity"},
-        {"symbol": "JPM", "market_value": 15000, "sector": "financials", "issuer": "JPMorgan", "asset_class": "equity"},
-        {"symbol": "AGG", "market_value": 20000, "sector": "bonds", "issuer": "iShares", "asset_class": "fixed_income"},
-        {"symbol": "TLT", "market_value": 10000, "sector": "bonds", "issuer": "iShares", "asset_class": "fixed_income"},
+        {"symbol": "AAPL", "market_value": 5000, "sector": "technology", "issuer": "Apple", "asset_class": "equity"},
+        {"symbol": "MSFT", "market_value": 5000, "sector": "technology", "issuer": "Microsoft", "asset_class": "equity"},
+        {"symbol": "JPM", "market_value": 5000, "sector": "financials", "issuer": "JPMorgan", "asset_class": "equity"},
+        {"symbol": "VTI", "market_value": 35000, "sector": "broad", "issuer": "Vanguard", "asset_class": "equity", "security_type": "etf"},
+        {"symbol": "VXUS", "market_value": 20000, "sector": "international", "issuer": "Vanguard", "asset_class": "equity", "security_type": "etf"},
+        {"symbol": "AGG", "market_value": 20000, "sector": "bonds", "issuer": "iShares", "asset_class": "fixed_income", "security_type": "etf"},
+        {"symbol": "TLT", "market_value": 10000, "sector": "bonds", "issuer": "iShares", "asset_class": "fixed_income", "security_type": "etf"},
     ]
     if concentrated:
         holdings[0]["market_value"] = 60000
@@ -41,6 +45,14 @@ class TestConcentrationLimits:
         violations = m.check_concentration_limits(holdings, total)
         sec_violations = [v for v in violations if v.rule_name == "single_security_concentration"]
         assert len(sec_violations) >= 1
+
+    def test_funds_exempt_from_concentration(self):
+        m = _monitor()
+        holdings = [
+            {"symbol": "VTI", "market_value": 60000, "sector": "broad", "issuer": "Vanguard", "asset_class": "equity", "security_type": "etf"},
+            {"symbol": "AGG", "market_value": 40000, "sector": "bonds", "issuer": "iShares", "asset_class": "fixed_income", "security_type": "etf"},
+        ]
+        assert m.check_concentration_limits(holdings, 100000) == []
 
     def test_hard_breach_at_double_limit(self):
         m = _monitor(single_security_limit_pct=5.0)

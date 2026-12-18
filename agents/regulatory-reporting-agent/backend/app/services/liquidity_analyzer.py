@@ -191,35 +191,24 @@ class LiquidityAnalyzer:
         level2b_rmbs = components.rmbs * (1 - HAIRCUT_LEVEL2B_RMBS)
         level2b_raw = level2b_corp + level2b_equity + level2b_rmbs
 
-        # Apply Level 2B cap: ≤ 15% of total HQLA
-        # Apply Level 2 cap: ≤ 40% of total HQLA
-        # We use iterative adjustment as the caps are interdependent
+        # Basel III LCR30.45-46 caps, so that after adjustment Level 2B <= 15% and
+        # Level 2 <= 40% of HQLA. Each cap is relative to Level 1 (and 2A), not to a total
+        # that still includes the excess, so with no Level 1 assets no Level 2 counts.
+        adj_15 = max(
+            level2b_raw - 15 / 85 * (level1 + level2a_raw),
+            level2b_raw - 15 / 60 * level1,
+            0.0,
+        )
+        adj_40 = max(level2a_raw + level2b_raw - adj_15 - 2 / 3 * level1, 0.0)
 
-        level2b_cap_applied = False
-        level2_cap_applied = False
+        level2b_cap_applied = adj_15 > 0
+        level2_cap_applied = adj_40 > 0
 
-        total_unadjusted = level1 + level2a_raw + level2b_raw
-
-        # Cap Level 2B at 15% of total HQLA
-        max_level2b = total_unadjusted * LEVEL2B_CAP_PCT
-        level2b_adj = level2b_raw
-        if level2b_raw > max_level2b and total_unadjusted > 0:
-            level2b_adj = max_level2b
-            level2b_cap_applied = True
-
-        # Cap total Level 2 at 40% of total HQLA
-        level2_total = level2a_raw + level2b_adj
-        total_with_caps = level1 + level2_total
-        max_level2 = total_with_caps * LEVEL2_CAP_PCT
-        if level2_total > max_level2 and total_with_caps > 0:
-            # Reduce Level 2 proportionally
-            if level2_total > 0:
-                reduction_factor = max_level2 / level2_total
-                level2a_adj = level2a_raw * reduction_factor
-                level2b_adj = level2b_adj * reduction_factor
-            level2_cap_applied = True
-        else:
-            level2a_adj = level2a_raw
+        # Take the Level 2 excess from the lower-quality Level 2B first, then Level 2A
+        level2b_adj = level2b_raw - adj_15
+        from_2b = min(adj_40, level2b_adj)
+        level2b_adj -= from_2b
+        level2a_adj = level2a_raw - (adj_40 - from_2b)
 
         total_hqla = level1 + level2a_adj + level2b_adj
         return level1, level2a_adj, level2b_adj, total_hqla, level2_cap_applied, level2b_cap_applied

@@ -58,17 +58,22 @@ class TestConcentrationSingleLoan:
         assert report.industry_concentrations[0].exposure_pct == 100.0
 
 
+def _diversified_apps(amount: float) -> list:
+    """Ten equal loans over five industries and five states: 10% per borrower (limit 10%),
+    20% per industry (limit 25%) and 20% per state (limit 30%). Five loans can't be
+    diversified, since each would be 20% against the 10% single-borrower limit."""
+    industries = [("Manufacturing", "OH"), ("Technology", "CA"), ("Healthcare", "TX"), ("Retail", "NY"), ("Energy", "PA")]
+    return [
+        _make_approved_app(f"Corp {chr(ord('A') + i)}", industries[i % 5][0], industries[i % 5][1], amount)
+        for i in range(10)
+    ]
+
+
 class TestConcentrationMultipleLoans:
 
     @pytest.mark.asyncio
     async def test_diversified_portfolio(self):
-        apps = [
-            _make_approved_app("Corp A", "Manufacturing", "OH", 2_000_000),
-            _make_approved_app("Corp B", "Technology", "CA", 2_000_000),
-            _make_approved_app("Corp C", "Healthcare", "TX", 2_000_000),
-            _make_approved_app("Corp D", "Retail", "NY", 2_000_000),
-            _make_approved_app("Corp E", "Energy", "PA", 2_000_000),
-        ]
+        apps = _diversified_apps(1_000_000)
         for app in apps:
             await db.create_borrower(app.borrower)
             await db.create_application(app)
@@ -78,7 +83,7 @@ class TestConcentrationMultipleLoans:
 
         assert report.total_portfolio_exposure == 10_000_000
         assert len(report.industry_concentrations) == 5
-        # Each is 20%, all within 25% limit
+        # Each industry is 20% (limit 25%), each borrower 10% (limit 10%)
         assert len(report.breaches) == 0
 
     @pytest.mark.asyncio
@@ -155,13 +160,7 @@ class TestConcentrationAssessment:
 
     @pytest.mark.asyncio
     async def test_no_breaches_assessment(self):
-        apps = [
-            _make_approved_app("Corp A", "Mfg", "OH", 1_000_000),
-            _make_approved_app("Corp B", "Tech", "CA", 1_000_000),
-            _make_approved_app("Corp C", "Health", "TX", 1_000_000),
-            _make_approved_app("Corp D", "Retail", "NY", 1_000_000),
-            _make_approved_app("Corp E", "Energy", "PA", 1_000_000),
-        ]
+        apps = _diversified_apps(1_000_000)
         for app in apps:
             await db.create_borrower(app.borrower)
             await db.create_application(app)
