@@ -214,11 +214,13 @@ def classify_abc(
     cumulative = 0.0
 
     for p in sorted_parts:
-        cumulative += p["annual_spend"]
+        # Class by where the part's spend starts: the part that crosses 80% is still an A part
+        # (using the share after adding it put a single dominant part in C)
         fraction = cumulative / total_spend if total_spend > 0 else 0
-        if fraction <= 0.80:
+        cumulative += p["annual_spend"]
+        if fraction < 0.80:
             result[p["part_id"]] = "A"
-        elif fraction <= 0.95:
+        elif fraction < 0.95:
             result[p["part_id"]] = "B"
         else:
             result[p["part_id"]] = "C"

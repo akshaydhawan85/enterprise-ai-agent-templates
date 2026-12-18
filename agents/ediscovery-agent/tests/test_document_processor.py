@@ -153,7 +153,9 @@ class TestDocumentProcessor:
         text_a = base * 10 + "runs away"
         text_b = base * 10 + "sits down"
         is_dup, score = self.processor.check_near_duplicate(text_a, text_b)
-        assert score > 0.7
+        # True shingle Jaccard is 11/15 = 0.733; a 128-permutation MinHash estimate has a standard
+        # error of about 0.04, so allow a little under it
+        assert score > 0.6
 
     def test_group_family(self):
         from unittest.mock import MagicMock

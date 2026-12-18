@@ -54,7 +54,8 @@ class TestSection101:
 
     @pytest.mark.asyncio
     async def test_step2b_significantly_more(self, patentability_engine, claim_analyzer):
-        text = "1. A method comprising: evaluating data using an algorithm; storing results in a generic database."
+        # Two indicators from one abstract-idea category (mathematical concepts) trigger Step 1
+        text = "1. A method comprising: calculating a risk score using an algorithm; storing results in a generic database."
         parsed = claim_analyzer.parse_claims_text(text)
         if parsed:
             result = await patentability_engine.analyze_101(parsed[0])

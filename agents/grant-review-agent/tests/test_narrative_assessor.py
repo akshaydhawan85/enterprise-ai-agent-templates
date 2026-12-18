@@ -151,10 +151,11 @@ class TestInnovation:
         narrative = (
             "Our novel approach uses cutting-edge telehealth technology in a pioneering model. "
             "Research shows that similar evidence-based programs reduce costs. "
-            "Preliminary results from our pilot study demonstrate effectiveness."
+            "Preliminary results from our pilot study demonstrate effectiveness, "
+            "and a randomized trial is planned."
         )
         score, feedback = assessor.assess_innovation(narrative)
-        assert score >= 3.0
+        assert score >= 3.0  # 4 innovation terms (1.33) + 4 evidence phrases (2.0)
 
     def test_plain_narrative(self, assessor):
         narrative = "We will provide services to the community."

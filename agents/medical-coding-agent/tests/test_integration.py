@@ -175,7 +175,7 @@ class TestCrossServiceIntegration:
     async def test_excludes1_detection_in_validation(self):
         result = await validate_code_pair("I50.21", "I50.22")
         assert result["overall_result"] == "fail"
-        assert any("Excludes1" in c["type"] for c in result["checks_performed"])
+        assert any(c["type"] == "excludes1" and c["result"] == "fail" for c in result["checks_performed"])
 
     @pytest.mark.asyncio
     async def test_ncci_with_modifier_bypass(self):

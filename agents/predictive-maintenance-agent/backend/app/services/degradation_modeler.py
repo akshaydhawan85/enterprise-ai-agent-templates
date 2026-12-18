@@ -122,44 +122,77 @@ def exponential_degradation(t: float, a: float, b: float, c: float) -> float:
     return a * math.exp(b * t) + c
 
 
-def fit_exponential(
-    times: list[float], values: list[float]
-) -> ExponentialParams:
-    """Fit y = a*exp(b*t) + c to observed sensor data using linearisation.
+def _fit_with_offset(times: list[float], values: list[float], c: float) -> Optional[tuple[float, float, float]]:
+    """Least-squares fit of ln(y - c) = ln(a) + b*t for a fixed offset c.
 
-    Assumes the offset *c* is approximately the minimum observed value, then
-    fits ln(y - c) = ln(a) + b*t via least squares.
+    Returns (a, b, sse) with the squared error measured on y itself, or None if the
+    offset leaves too few positive points or the times are degenerate.
     """
-    if len(times) < 3 or len(values) < 3:
-        return ExponentialParams(a=1.0, b=0.001, c=min(values) if values else 0.0)
-
-    c_est = min(values) - 0.01 * (max(values) - min(values) + 1e-9)
-    shifted = [v - c_est for v in values]
-
-    # Filter non-positive shifted values
-    valid = [(t, s) for t, s in zip(times, shifted) if s > 0]
+    valid = [(t, v - c) for t, v in zip(times, values) if v - c > 0]
     if len(valid) < 2:
-        return ExponentialParams(a=1.0, b=0.001, c=c_est)
+        return None
+    ts = [p[0] for p in valid]
+    log_s = [math.log(p[1]) for p in valid]
 
-    ts = [v[0] for v in valid]
-    log_s = [math.log(v[1]) for v in valid]
-
-    # Least-squares: ln(y-c) = ln(a) + b*t
     n = len(ts)
     sum_t = sum(ts)
     sum_y = sum(log_s)
     sum_ty = sum(t * y for t, y in zip(ts, log_s))
     sum_t2 = sum(t * t for t in ts)
-
     denom = n * sum_t2 - sum_t * sum_t
     if abs(denom) < 1e-12:
-        return ExponentialParams(a=1.0, b=0.001, c=c_est)
+        return None
 
-    b_est = (n * sum_ty - sum_t * sum_y) / denom
-    ln_a_est = (sum_y - b_est * sum_t) / n
-    a_est = math.exp(ln_a_est)
+    b = (n * sum_ty - sum_t * sum_y) / denom
+    a = math.exp((sum_y - b * sum_t) / n)
+    sse = sum((a * math.exp(b * t) + c - v) ** 2 for t, v in zip(times, values))
+    return a, b, sse
 
-    return ExponentialParams(a=round(a_est, 6), b=round(b_est, 6), c=round(c_est, 6))
+
+def fit_exponential(
+    times: list[float], values: list[float]
+) -> ExponentialParams:
+    """Fit y = a*exp(b*t) + c to observed sensor data using linearisation.
+
+    The offset c is chosen by searching candidates below the minimum observation and
+    keeping the one whose log-linear fit has the least error on y. Assuming c is about
+    the minimum value biased every fit whose series doesn't start at its baseline.
+    """
+    if len(times) < 3 or len(values) < 3:
+        return ExponentialParams(a=1.0, b=0.001, c=min(values) if values else 0.0)
+
+    span = max(values) - min(values) + 1e-9
+    # Offsets from just under the minimum to well below it, denser near the minimum
+    candidates = [min(values) - span * f for f in (0.01, 0.02, 0.05, 0.1, 0.2, 0.3, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0)]
+
+    best: Optional[tuple[float, float, float, float]] = None
+    for c in candidates:
+        fit = _fit_with_offset(times, values, c)
+        if fit and (best is None or fit[2] < best[3]):
+            best = (fit[0], fit[1], c, fit[2])
+
+    if best is None:
+        return ExponentialParams(a=1.0, b=0.001, c=candidates[0])
+
+    # Refine around the best candidate
+    a, b, c, sse = best
+    step = span * 0.05
+    for _ in range(40):
+        improved = False
+        for c_try in (c - step, c + step):
+            if c_try >= min(values):
+                continue
+            fit = _fit_with_offset(times, values, c_try)
+            if fit and fit[2] < sse:
+                a, b, sse = fit[0], fit[1], fit[2]
+                c = c_try
+                improved = True
+        if not improved:
+            step /= 2
+            if step < span * 1e-6:
+                break
+
+    return ExponentialParams(a=round(a, 6), b=round(b, 6), c=round(c, 6))
 
 
 def exponential_time_to_threshold(

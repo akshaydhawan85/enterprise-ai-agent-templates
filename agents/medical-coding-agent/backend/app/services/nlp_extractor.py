@@ -236,6 +236,7 @@ DIAGNOSIS_LEXICON: dict[str, str] = {
     "diabetes mellitus type 2": "E11.9",
     "type 2 diabetes": "E11.9",
     "diabetes with hyperglycemia": "E11.65",
+    "diabetes mellitus with hyperglycemia": "E11.65",
     "diabetes type 2 with retinopathy": "E11.319",
     "diabetic retinopathy": "E11.311",
     "diabetes with neuropathy": "E11.40",
@@ -430,6 +431,11 @@ class NLPExtractor:
                     supporting_text=context.strip(),
                     section=section,
                 ))
+
+        # Don't also report an unspecified code (E11.9) when a specific one in the same category
+        # (E11.65) was found, per ICD-10-CM: code to the highest specificity documented
+        specific_categories = {d.icd10_hint[:3] for d in found if d.icd10_hint and not d.icd10_hint.endswith(".9")}
+        found = [d for d in found if not (d.icd10_hint and d.icd10_hint.endswith(".9") and d.icd10_hint[:3] in specific_categories)]
 
         found.sort(key=lambda d: (
             0 if d.section in ("assessment_plan", "assessment", "impression", "discharge_diagnosis", "postop_diagnosis") else 1,

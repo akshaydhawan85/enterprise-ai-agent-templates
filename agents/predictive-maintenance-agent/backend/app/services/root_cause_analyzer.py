@@ -6,7 +6,7 @@ matrices, and common failure modes for industrial equipment types.
 
 from __future__ import annotations
 
-import statistics
+import math
 from dataclasses import dataclass, field
 from typing import Optional
 
@@ -294,13 +294,11 @@ def correlate_symptoms_to_causes(
             cause_scores.setdefault(cause, []).append(prob)
             cause_evidence.setdefault(cause, []).append(symptom)
 
-    # Composite: average probability boosted by number of corroborating symptoms
+    # Noisy-OR: each corroborating symptom can only raise a cause's probability. Averaging
+    # (then boosting) let a weaker second symptom pull the probability down.
     ranked: list[dict] = []
     for cause, probs in cause_scores.items():
-        avg_prob = statistics.mean(probs)
-        # Boost for multiple corroborating symptoms
-        corroboration_boost = 1 + 0.15 * (len(probs) - 1)
-        composite = min(1.0, avg_prob * corroboration_boost)
+        composite = 1.0 - math.prod(1.0 - p for p in probs)
         ranked.append({
             "cause": cause,
             "probability": round(composite, 4),

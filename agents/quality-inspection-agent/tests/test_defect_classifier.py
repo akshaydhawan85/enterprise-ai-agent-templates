@@ -148,13 +148,20 @@ class TestSeverityFromMeasurements:
         s = classify_severity_from_measurements(10.0, 10.0, 10.02, 9.98)
         assert s == Severity.OBSERVATION
 
+    # Bands are the overshoot as a share of the tolerance range (0.04 here):
+    # up to 20% minor, over 20% major, over 50% critical
+
     def test_slight_out_of_spec_minor(self):
-        s = classify_severity_from_measurements(10.03, 10.0, 10.02, 9.98)
+        s = classify_severity_from_measurements(10.025, 10.0, 10.02, 9.98)  # 12.5% over
         assert s == Severity.MINOR
 
     def test_moderate_out_of_spec_major(self):
-        s = classify_severity_from_measurements(10.05, 10.0, 10.02, 9.98)
+        s = classify_severity_from_measurements(10.03, 10.0, 10.02, 9.98)  # 25% over
         assert s == Severity.MAJOR
+
+    def test_far_out_of_spec_critical(self):
+        s = classify_severity_from_measurements(10.05, 10.0, 10.02, 9.98)  # 75% over
+        assert s == Severity.CRITICAL
 
     def test_severe_out_of_spec_critical(self):
         s = classify_severity_from_measurements(10.10, 10.0, 10.02, 9.98)

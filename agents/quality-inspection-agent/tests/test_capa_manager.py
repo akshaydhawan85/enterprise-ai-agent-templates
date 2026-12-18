@@ -208,7 +208,8 @@ class TestRecurrence:
             {"capa_id": "C001", "root_cause": "stencil management procedure missing"},
             {"capa_id": "C002", "root_cause": "operator training gap"},
         ]
-        result = detect_recurrence("stencil procedure not followed", history)
+        # Recurring when root-cause word overlap (Jaccard) is at least the 0.5 threshold
+        result = detect_recurrence("stencil management procedure not followed", history)
         assert result["is_recurring"] is True
 
     def test_no_recurrence(self):

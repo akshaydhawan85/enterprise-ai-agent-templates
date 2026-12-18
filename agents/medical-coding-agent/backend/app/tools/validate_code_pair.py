@@ -83,9 +83,10 @@ async def validate_code_pair(code1: str, code2: str, modifiers: list[str] | None
             "description": f"No NCCI PTP edit found between {code1} and {code2}.",
         })
 
-    # Check component bundling
-    code1_obj = cpt_engine.lookup(code1)
-    code2_obj = cpt_engine.lookup(code2)
+    # Check component bundling, only where no NCCI edit covers the pair: the NCCI edit already
+    # decided it, including a modifier bypass that this check would otherwise override
+    code1_obj = None if ncci_edit else cpt_engine.lookup(code1)
+    code2_obj = None if ncci_edit else cpt_engine.lookup(code2)
     if code1_obj and code2 in code1_obj.bundled_components:
         result["checks_performed"].append({
             "type": "component_bundling",

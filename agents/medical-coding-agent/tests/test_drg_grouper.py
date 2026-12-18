@@ -59,7 +59,8 @@ class TestCCMCCClassification:
 
 class TestDRGGrouping:
     def test_heart_failure_mcc(self, grouper):
-        drg = grouper.group("I50.21", ["I50.21", "I48.91"], [])
+        # N17.9 (acute kidney failure) is the MCC; I48.91 alone is not, and would group to 292
+        drg = grouper.group("I50.21", ["I50.21", "I48.91", "N17.9"], [])
         assert drg.drg_code == "291"
         assert drg.is_surgical is False
 

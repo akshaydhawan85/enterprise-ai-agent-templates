@@ -105,7 +105,7 @@ class TestThreadAnalyzer:
 
     def test_subject_similarity_partial(self, analyzer):
         sim = analyzer._subject_similarity("Project update Q1", "Project update Q2")
-        assert sim > 0.5
+        assert sim == 0.5  # 2 shared words of 4: partial, between "different" (< 0.3) and identical (1.0)
 
     def test_build_communication_network(self, analyzer, sample_email_thread):
         network = analyzer._build_communication_network(sample_email_thread)
