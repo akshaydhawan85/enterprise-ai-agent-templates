@@ -113,10 +113,13 @@ class TestDuckCurveScenario:
 
     def test_evening_ramp_when_solar_drops(self, load_forecaster):
         """Load increases as solar drops off => net load ramps up steeply."""
-        load_5pm = load_forecaster.forecast_single_hour(datetime(2024, 4, 15, 17, 0), 75)
-        load_7pm = load_forecaster.forecast_single_hour(datetime(2024, 4, 15, 19, 0), 70)
+        # Same temperature, so only the hourly shape differs (a cooler 7pm cut load more than
+        # the evening shape added)
+        load_5pm = load_forecaster.forecast_single_hour(datetime(2024, 4, 15, 17, 0), 72)
+        load_7pm = load_forecaster.forecast_single_hour(datetime(2024, 4, 15, 19, 0), 72)
         # Evening peak shape factor is higher
-        assert load_7pm.load_mw > load_5pm.load_mw * 0.95
+        assert load_7pm.components["shape_factor"] > load_5pm.components["shape_factor"]
+        assert load_7pm.load_mw > load_5pm.load_mw
 
     def test_fast_ramping_needed(self, dispatcher):
         """Peakers needed for evening ramp."""

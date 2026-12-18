@@ -66,7 +66,8 @@ class TestDispatch:
 
     def test_peaker_needed_at_high_load(self, dispatcher, sample_fleet):
         now = datetime.now(timezone.utc)
-        sol = dispatcher.dispatch(sample_fleet, 2800, now, now + timedelta(hours=1))
+        # The non-peaker fleet totals exactly 2800 MW, so the peaker is needed only above that
+        sol = dispatcher.dispatch(sample_fleet, 2900, now, now + timedelta(hours=1))
         gas_ct = [d for d in sol.dispatch if d.fuel_type == "gas_ct"]
         assert any(d.output_mw > 0 for d in gas_ct)
 

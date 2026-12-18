@@ -8,6 +8,8 @@ import sys
 import asyncio
 from typing import AsyncGenerator
 
+import random
+
 import pytest
 import pytest_asyncio
 
@@ -47,8 +49,12 @@ async def db_session(setup_db):
 
 @pytest.fixture
 def flat_demand() -> list[float]:
-    """36 months of flat demand around 100 units."""
-    return [100.0 + (i % 3) * 2 for i in range(36)]
+    """36 months of flat demand around 100 units: seeded noise, no trend or seasonal pattern.
+
+    (The old 100/102/104 cycle repeats every 3 months, which divides the 12-month season,
+    so it was perfectly seasonal.)"""
+    rng = random.Random(7)
+    return [round(100.0 + rng.gauss(0, 2), 2) for _ in range(36)]
 
 
 @pytest.fixture

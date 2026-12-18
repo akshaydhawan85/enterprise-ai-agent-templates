@@ -424,6 +424,10 @@ class TestEndToEndCaseWorkflow:
             quarter="2025Q2",
             standard="ASC 450",
         )
-        assert reserve["classification"] == "probable"
-        assert reserve["accrued_amount"] > 0
+        # prob is 0.71 here; ASC 450 "probable" starts at 75%, so the loss is reasonably possible:
+        # disclosed, not accrued
+        assert prob < 0.75
+        assert reserve["classification"] == "reasonably_possible"
+        assert reserve["accrued_amount"] == 0
+        assert reserve["disclosure_required"] is True
         assert "ASC 450" in reserve["disclosure_text"]

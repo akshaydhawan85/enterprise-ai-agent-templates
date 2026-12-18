@@ -205,8 +205,10 @@ class TestHybridSearch:
                   "content": "text", "page_start": 1, "page_end": 1,
                   "section_title": None, "score": 1.0}
 
+        # Found by vector search only: with the same rank in both lists and weights summing to 1,
+        # the score would be 1/61 whatever the weights
         with patch.object(embedding_service, "_vector_search", return_value=[result]), \
-             patch.object(embedding_service, "_keyword_search", return_value=[result]):
+             patch.object(embedding_service, "_keyword_search", return_value=[]):
 
             results_default = await embedding_service.search_hybrid(
                 query="test", deal_context=deal_context,
@@ -216,7 +218,7 @@ class TestHybridSearch:
                 vector_weight=0.2, keyword_weight=0.8,
             )
 
-        # With same results in both, different weights yield different scores
+        # The vector weight sets the score, so different weights yield different scores
         assert results_default[0].score != results_keyword_heavy[0].score
 
 

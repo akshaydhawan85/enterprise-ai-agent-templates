@@ -39,7 +39,7 @@ class GeneratorUnit:
     must_run: bool = False
     current_output_mw: float = 0.0
     hours_running: float = 0.0
-    hours_down: float = 0.0
+    hours_down: Optional[float] = None  # None: no shutdown on record, so min down time doesn't apply
     is_online: bool = False
 
 
@@ -136,7 +136,7 @@ class EconomicDispatcher:
 
     def check_min_down_time(self, unit: GeneratorUnit) -> bool:
         """Check if a stopped unit can be turned on (min down time satisfied)."""
-        if unit.is_online:
+        if unit.is_online or unit.hours_down is None:
             return True
         return unit.hours_down >= unit.min_down_time_hrs
 
@@ -349,8 +349,13 @@ class EconomicDispatcher:
             solution = self.dispatch(current_units, load, start, end, interval_minutes)
             solutions.append(solution)
 
-            # Update unit state for next period
-            for unit, result in zip(current_units, solution.dispatch):
+            # Update unit state for next period. Results come back in merit order, so match them
+            # to units by id (zipping paired each result with the wrong unit)
+            results_by_id = {r.generator_id: r for r in solution.dispatch}
+            for unit in current_units:
+                result = results_by_id.get(unit.id)
+                if result is None:
+                    continue
                 if result.output_mw > 0:
                     unit.is_online = True
                     unit.current_output_mw = result.output_mw
@@ -360,7 +365,8 @@ class EconomicDispatcher:
                     unit.is_online = False
                     unit.current_output_mw = 0.0
                     unit.hours_running = 0.0
-                    unit.hours_down += interval_minutes / 60.0
+                    if unit.hours_down is not None:
+                        unit.hours_down += interval_minutes / 60.0
 
         return solutions
 

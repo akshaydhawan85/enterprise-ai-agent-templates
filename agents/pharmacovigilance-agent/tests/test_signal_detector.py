@@ -153,7 +153,8 @@ class TestMGPS:
             assert result["eb05"] < result["eb95"]
 
     def test_zero_expected(self):
-        result = calculate_mgps(5, 0, 0, 0)
+        # Expected = (a+b)(a+c)/n is zero when the drug has no reports; (5, 0, 0, 0) has expected 5
+        result = calculate_mgps(0, 0, 5, 5)
         assert result.get("error") or result["ebgm"] is None
 
     def test_gamma_poisson_shrinkage(self):

@@ -40,7 +40,10 @@ class TestSingleMotherScenario:
         assert ProgramType.MEDICAID in result.eligible_programs
 
     def test_tanf_eligible(self):
-        app, children, income, ded = self._setup()
+        app, children, _, ded = self._setup()
+        # TANF's need standard here is 50% of FPL (about $1,110/month for 3), below the $1,500
+        # used for SNAP and Medicaid, so screen TANF at a lower part-time income
+        income = [IncomeItem(IncomeType.EARNED_WAGES, 900)]
         screener = ProgramScreener()
         result = screener.screen_all(app, children, income, ded, programs=[ProgramType.TANF])
         assert ProgramType.TANF in result.eligible_programs
