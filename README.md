@@ -75,7 +75,7 @@ Two scripts keep this honest: `scripts/check_gateway_copies.py` verifies that ev
 | Path | What it contains | Read it when you want to... |
 |---|---|---|
 | [`docs/`](docs) | [`how-agents-should-be-built.md`](docs/how-agents-should-be-built.md): skills vs tools vs instructions, guardrails, governance and risk tiers, observability, evaluation, multi-agent design, and a pre-production checklist | understand the reasoning before reading code |
-| [`templates/`](templates) | Seven small, dependency-free starters (below), each with tests | start a new agent, tool server, retrieval service or code assistant |
+| [`templates/`](templates) | Eight small, dependency-free starters (below), each with tests | start a new agent, tool server, chat app, retrieval service or code assistant |
 | [`skills/`](skills) | Five generic `SKILL.md` playbooks plus an orchestrator pattern with an approval gate and an adoption template | teach an agent a repeatable procedure |
 | [`evals/`](evals) | A scenario-based harness with 10 check types and 6 scenarios, including prompt injection, refund limits and PII leakage | prove your agent behaves, and catch regressions |
 | [`agents/`](agents) | 31 full-stack reference agents (backend, MCP server, React review UI, audit trail, Terraform, tests); see [`agents/README.md`](agents/README.md) for the anatomy and a table of all 31 | see how a regulated-industry agent is structured end to end |
@@ -89,6 +89,7 @@ Two scripts keep this honest: `scripts/check_gateway_copies.py` verifies that ev
 |---|---|
 | [`a2a-agent`](templates/a2a-agent) | A minimal agent others can call over A2A 0.3: agent card, `message/send`, `tasks/get`, `tasks/cancel`, tools-as-skills registry, Dockerfile, tracing hook |
 | [`mcp-server`](templates/mcp-server) | A Model Context Protocol tool server that acts for a user: per-user JWT (issuer, audience, expiry; RS256 via JWKS), a scope per tool, `insufficient_scope` challenges, audit line per call, fails closed |
+| [`mcp-app`](templates/mcp-app) | An MCP App: tools whose results render as an interactive view inside the chat client (MCP Apps 2026-01-26, plus ChatGPT Apps SDK keys), a background export job with live progress, and HMAC-signed, single-use, five-minute download links bound to the user |
 | [`rag-service`](templates/rag-service) | Retrieval-augmented generation: chunking, pluggable embedder/store/LLM, text and image ingestion, citations, and "I don't have enough information" |
 | [`repo-assistant`](templates/repo-assistant) | Ask questions about a codebase and get `path:start-end` citations; skips secrets and vendored code |
 | [`llm-adapters`](templates/llm-adapters) | One `callable(prompt) -> str` interface for Anthropic and OpenAI-compatible providers, with retries and a call budget |
@@ -118,7 +119,7 @@ Two scripts keep this honest: `scripts/check_gateway_copies.py` verifies that ev
 
 ## How the pieces connect
 
-- **Build**: start from `a2a-agent` (an agent that others call) or `mcp-server` (tools others use). Give it a model through `llm-adapters`, retrieval through `rag-service`, and visibility through `tracing`.
+- **Build**: start from `a2a-agent` (an agent that others call), `mcp-server` (tools others use) or `mcp-app` (tools with an interactive view in the chat). Give it a model through `llm-adapters`, retrieval through `rag-service`, and visibility through `tracing`.
 - **Teach**: package repeatable procedures as `skills/`, and coordinate them with the orchestrator pattern so consequential steps stop at an approval gate.
 - **Verify**: write scenarios in `evals/` for the behaviors you fear (injection, over-limit actions, leaks, runaway cost) and run them on every change.
 - **Study**: open an agent in `agents/` to see all of it combined with a review UI, an audit trail and deployment files.
