@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Defense in depth. The host enforces its own CSP from the resource's _meta; this widget loads nothing
+     external and makes no network requests, so it can also refuse them itself. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Support ticket export</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: var(--color-background-primary, #ffffff);
+    --fg: var(--color-text-primary, #1f2328);
+    --muted: var(--color-text-secondary, #59636e);
+    --line: var(--color-border-primary, #d1d9e0);
+    --accent: var(--color-text-info, #0969da);
+    --bad: var(--color-text-danger, #d1242f);
+    --good: var(--color-text-success, #1a7f37);
+  }
+  :root[data-theme="dark"] {
+    --bg: var(--color-background-primary, #0d1117);
+    --fg: var(--color-text-primary, #e6edf3);
+    --muted: var(--color-text-secondary, #9198a1);
+    --line: var(--color-border-primary, #3d444d);
+    --accent: var(--color-text-info, #4493f8);
+    --bad: var(--color-text-danger, #f85149);
+    --good: var(--color-text-success, #3fb950);
+  }
+  body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--fg); }
+  main { padding: 14px 16px; }
+  h1 { font-size: 15px; margin: 0 0 2px; }
+  .muted { color: var(--muted); font-size: 12px; }
+  .bar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; margin: 12px 0 6px; }
+  .fill { height: 100%; width: 0; background: var(--accent); transition: width .3s ease; }
+  .row { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+  [data-status="succeeded"] .fill { background: var(--good); }
+  [data-status="failed"] .fill { background: var(--bad); }
+  #status { font-weight: 600; text-transform: capitalize; }
+  #error { color: var(--bad); }
+  button { margin-top: 12px; padding: 6px 14px; border-radius: 6px; border: 1px solid var(--line); background: var(--accent); color: #fff; font: inherit; cursor: pointer; }
+  button[disabled] { opacity: .6; cursor: default; }
+  input { width: 100%; box-sizing: border-box; margin-top: 8px; padding: 4px 6px; font: 12px ui-monospace, monospace; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main id="app" data-status="waiting">
+  <h1>Support ticket export</h1>
+  <div class="muted" id="job">Waiting for the export to start…</div>
+  <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar"><div class="fill" id="fill"></div></div>
+  <div class="row"><span id="status">waiting</span><span class="muted" id="rows"></span></div>
+  <div id="error" hidden></div>
+  <button id="download" type="button" hidden>Download CSV</button>
+  <div class="muted" id="note"></div>
+  <input id="link" type="text" readonly hidden aria-label="Single-use download link">
+</main>
+<script>
+(() => {
+  "use strict";
+  // Everything the host sends is untrusted data: check its shape, and render it with textContent only.
+  const JOB_ID = /^[A-Za-z0-9_-]{16,64}$/;
+  const STATUSES = ["queued", "running", "succeeded", "failed"];
+  const POLL_MS = 1500, MAX_POLLS = 400, INIT_TIMEOUT_MS = 2000, CALL_TIMEOUT_MS = 15000;
+  const $ = (id) => document.getElementById(id);
+  let bridge = null, job = null, polls = 0, timer = null, stopped = false;
+
+  const count = (v) => (Number.isInteger(v) && v >= 0 ? v : null);
+  const text = (v, max = 300) => (typeof v === "string" ? v.slice(0, max) : "");
+  const resultText = (r) => text(((r && r.content) || []).filter((c) => c && c.type === "text").map((c) => c.text).join(" "));
+
+  function readJob(sc) {
+    if (!sc || typeof sc !== "object" || !JOB_ID.test(String(sc.job_id || ""))) return null;
+    return {
+      id: sc.job_id,
+      status: STATUSES.includes(sc.status) ? sc.status : "queued",
+      progress: Math.max(0, Math.min(100, Math.round(Number(sc.progress) || 0))),
+      rowsDone: count(sc.rows_done), rowsTotal: count(sc.rows_total),
+      error: text(sc.error), filename: text(sc.filename, 120),
+    };
+  }
+
+  function note(message) { $("note").textContent = message; }
+
+  function render() {
+    if (!job) return;
+    $("app").dataset.status = job.status;
+    $("job").textContent = "Job " + job.id.slice(0, 8) + (job.filename ? " · " + job.filename : "");
+    $("status").textContent = job.status;
+    $("fill").style.width = job.progress + "%";
+    $("bar").setAttribute("aria-valuenow", String(job.progress));
+    $("rows").textContent = job.rowsTotal === null ? "" : (job.rowsDone || 0) + " of " + job.rowsTotal + " rows";
+    $("error").hidden = !job.error;
+    $("error").textContent = job.error;
+    $("download").hidden = job.status !== "succeeded";
+  }
+
+  function update(structured) {
+    const next = readJob(structured);
+    if (!next || (job && next.id !== job.id)) return;  // this view tracks one job
+    job = next;
+    render();
+    schedulePoll();
+  }
+
+  function schedulePoll() {
+    clearTimeout(timer);
+    if (stopped || !job || job.status === "succeeded" || job.status === "failed") return;
+    if (!bridge.canCallTools()) return note("Ask the assistant for the export status.");
+    if (++polls > MAX_POLLS) return note("Still running. Ask the assistant for the status.");
+    timer = setTimeout(async () => {
+      try {
+        const res = await bridge.callTool("get_export_status", { job_id: job.id });
+        if (res.isError) note(resultText(res)); else update(res.structuredContent);
+      } catch (e) {
+        note("Could not refresh the status: " + text(e.message, 120));
+        schedulePoll();
+      }
+    }, POLL_MS);
+  }
+
+  function isWebUrl(url) {
+    try { const u = new URL(url); return u.protocol === "https:" || u.protocol === "http:"; } catch { return false; }
+  }
+
+  async function download() {
+    $("download").disabled = true;
+    note("Creating a single-use link…");
+    try {
+      const res = await bridge.callTool("get_download_link", { job_id: job.id });
+      if (res.isError) throw new Error(resultText(res) || "could not create a link");
+      const url = res._meta && res._meta.download && res._meta.download.url;
+      if (!isWebUrl(url)) throw new Error("the server returned no usable link");
+      let opened = false;
+      if (bridge.canOpenLinks()) {
+        const r = await bridge.openLink(url).catch(() => ({ isError: true }));
+        opened = !(r && r.isError);
+      }
+      if (opened) {
+        note("Opened in your browser. The link works once and expires in 5 minutes.");
+      } else {
+        $("link").value = url;  // a value, never markup
+        $("link").hidden = false;
+        note("Copy this link into your browser. It works once and expires in 5 minutes.");
+      }
+    } catch (e) {
+      note("Download failed: " + text(e.message, 200));
+    } finally {
+      $("download").disabled = false;
+    }
+  }
+
+  function applyContext(ctx) {
+    if (!ctx || typeof ctx !== "object") return;
+    if (ctx.theme === "light" || ctx.theme === "dark") document.documentElement.dataset.theme = ctx.theme;
+    const vars = ctx.styles && ctx.styles.variables;
+    if (vars && typeof vars === "object") {
+      for (const [key, value] of Object.entries(vars)) {
+        if (/^--color-[a-z0-9-]+$/.test(key) && typeof value === "string" && !/[;{}]/.test(value)) {
+          document.documentElement.style.setProperty(key, value);
+        }
+      }
+    }
+  }
+
+  function stop() { stopped = true; clearTimeout(timer); }
+
+  // MCP Apps (SEP-1865, 2026-01-26): JSON-RPC 2.0 over postMessage with the host window.
+  function mcpAppsBridge() {
+    let nextId = 1, hostCaps = {};
+    const pending = new Map();
+    const send = (msg) => window.parent.postMessage(msg, "*");
+    const notify = (method, params) => send({ jsonrpc: "2.0", method, params });
+    const request = (method, params, timeout = CALL_TIMEOUT_MS) => new Promise((resolve, reject) => {
+      const id = nextId++;
+      pending.set(id, { resolve, reject });
+      setTimeout(() => { if (pending.delete(id)) reject(new Error(method + " timed out")); }, timeout);
+      send({ jsonrpc: "2.0", id, method, params });
+    });
+
+    window.addEventListener("message", (event) => {
+      if (event.source !== window.parent) return;  // only the host may talk to this view
+      const msg = event.data;
+      if (!msg || msg.jsonrpc !== "2.0") return;
+      if (!msg.method) {
+        const waiter = pending.get(msg.id);
+        if (!waiter) return;
+        pending.delete(msg.id);
+        if (msg.error) waiter.reject(new Error(text(msg.error.message, 200) || "host error"));
+        else waiter.resolve(msg.result || {});
+        return;
+      }
+      const reply = (result) => { if (msg.id !== undefined) send({ jsonrpc: "2.0", id: msg.id, result }); };
+      switch (msg.method) {
+        case "ui/notifications/tool-result": update(msg.params && msg.params.structuredContent); break;
+        case "ui/notifications/host-context-changed": applyContext(msg.params); break;
+        case "ui/notifications/tool-cancelled": stop(); note("The export request was cancelled."); break;
+        case "ui/resource-teardown": stop(); reply({}); break;
+        case "ping": reply({}); break;
+        default:
+          if (msg.id !== undefined) send({ jsonrpc: "2.0", id: msg.id, error: { code: -32601, message: "method not found" } });
+      }
+    });
+
+    return {
+      async start() {
+        const init = await request("ui/initialize", {
+          protocolVersion: "2026-01-26",
+          appInfo: { name: "support-export", version: "1.0.0" },
+          appCapabilities: {},
+        }, INIT_TIMEOUT_MS);
+        hostCaps = init.hostCapabilities || {};
+        applyContext(init.hostContext);
+        notify("ui/notifications/initialized", {});
+        if (typeof ResizeObserver === "function") {
+          new ResizeObserver(() => notify("ui/notifications/size-changed", {
+            width: document.documentElement.scrollWidth, height: document.documentElement.scrollHeight,
+          })).observe(document.body);
+        }
+      },
+      canCallTools: () => Boolean(hostCaps.serverTools),
+      callTool: (name, args) => request("tools/call", { name, arguments: args }),
+      canOpenLinks: () => Boolean(hostCaps.openLinks),
+      openLink: (url) => request("ui/open-link", { url }),
+    };
+  }
+
+  // ChatGPT's earlier Apps SDK bridge (window.openai). Best effort: used only if the host does not answer ui/initialize.
+  function openaiBridge(oa) {
+    const normalize = (r) => {
+      if (r && typeof r === "object" && ("structuredContent" in r || "_meta" in r || "isError" in r)) return r;
+      try { const parsed = JSON.parse(r && r.result); return parsed && typeof parsed === "object" ? parsed : {}; } catch { return {}; }
+    };
+    return {
+      async start() {
+        applyContext({ theme: oa.theme });
+        if (oa.toolOutput) update(oa.toolOutput);
+        window.addEventListener("openai:set_globals", (e) => {
+          const g = (e.detail && e.detail.globals) || {};
+          if (g.toolOutput) update(g.toolOutput);
+          if (g.theme) applyContext({ theme: g.theme });
+        });
+      },
+      canCallTools: () => typeof oa.callTool === "function",
+      callTool: async (name, args) => normalize(await oa.callTool(name, args)),
+      canOpenLinks: () => typeof oa.openExternal === "function",
+      openLink: async (url) => { oa.openExternal({ href: url }); return {}; },
+    };
+  }
+
+  $("download").addEventListener("click", download);
+
+  (async () => {
+    bridge = mcpAppsBridge();
+    try {
+      await bridge.start();
+    } catch (e) {
+      if (window.openai && typeof window.openai === "object") {
+        bridge = openaiBridge(window.openai);
+        await bridge.start();
+      } else {
+        note("This view needs a host that supports MCP Apps.");
+      }
+    }
+  })();
+})();
+</script>
+</body>
+</html>
